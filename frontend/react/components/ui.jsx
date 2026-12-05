@@ -1,4 +1,5 @@
 // Small building blocks used on many screens.
+import { useEffect, useState } from 'react';
 import { cap, formatPct } from '../../public/js/utils/format.js';
 import { icons } from '../../public/js/components/icons.js';
 import { STATUS_TONES } from '../../public/js/components/kit.js';
@@ -85,4 +86,53 @@ export function ProgressBar({ percentage, threshold }) {
       <span className="progress-pct">{formatPct(percentage)}</span>
     </div>
   );
+}
+
+export function Pager({ meta, onPage }) {
+  if (!meta?.pages || meta.pages <= 1) return <div className="pager"><span>{meta?.total ?? 0} total</span></div>;
+  return (
+    <div className="pager">
+      <span>{meta.total} total · page {meta.page} of {meta.pages}</span>
+      <span className="flex gap-8">
+        <button type="button" className="btn btn-outline btn-sm" disabled={meta.page <= 1} onClick={() => onPage(meta.page - 1)}>Previous</button>
+        <button type="button" className="btn btn-outline btn-sm" disabled={meta.page >= meta.pages} onClick={() => onPage(meta.page + 1)}>Next</button>
+      </span>
+    </div>
+  );
+}
+
+export const Card = ({ title, actions, children }) => (
+  <div className="card" style={{ marginBottom: 16 }}>
+    <div className="card-title"><span>{title}</span>{actions && <span className="flex gap-8 wrap">{actions}</span>}</div>
+    <div className="card-pad">{children}</div>
+  </div>
+);
+
+export const StatCards = ({ items }) => <div className="stat-grid">{items.map(item => <Stat key={item.label} {...item} />)}</div>;
+
+/** items: [{ key, label, render() }]. Only the chosen panel is on screen. */
+export function Tabs({ items }) {
+  const [current, setCurrent] = useState(items[0]?.key);
+  const active = items.find(t => t.key === current);
+  return (
+    <>
+      <div className="toolbar" role="tablist">
+        {items.map(t => (
+          <button key={t.key} type="button" role="tab" aria-selected={t.key === current}
+            className={`btn ${t.key === current ? 'btn-primary' : 'btn-outline'} btn-sm`} onClick={() => setCurrent(t.key)}>{t.label}</button>
+        ))}
+      </div>
+      {active?.render()}
+    </>
+  );
+}
+
+/** Loads something when first shown. reload() fetches it again. Used inside tabs. */
+export function Loader({ load, children }) {
+  const [state, setState] = useState({ data: undefined, error: null });
+  const reload = () => load().then(data => setState({ data, error: null }), error => setState({ data: undefined, error }));
+  useEffect(() => { reload(); }, []);
+  if (state.error) return <div className="notice notice-danger" role="alert"><div>{state.error.message} <button type="button" className="btn-link" data-retry onClick={reload}>Retry</button></div></div>;
+  if (state.data === undefined) return <div className="skeleton" style={{ height: 48 }} />;
+  return children(state.data, reload);
 }

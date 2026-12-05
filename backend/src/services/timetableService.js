@@ -33,7 +33,8 @@ async function assertSectionAllowed(collegeId, sectionId, allowedSectionIds) {
  */
 async function findConflicts(timetable, entry, excludeEntryId = null) {
   const others = await Timetable.find({
-    college: timetable.college, _id: { $ne: timetable._id }, status: { $in: ['approved', 'archived'] }
+    // other versions of the same section are the ones this timetable replaces, so they are not clashes
+    college: timetable.college, section: { $ne: timetable.section }, status: { $in: ['approved', 'archived'] }
   }).lean();
   const live = others.filter(o => windowsOverlap(timetable.effectiveFrom, timetable.effectiveTo, o.effectiveFrom, o.effectiveTo)).map(o => o._id);
   const candidates = await TimetableEntry.find({

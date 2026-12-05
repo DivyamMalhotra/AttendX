@@ -12,7 +12,7 @@ export default defineConfig({
     emptyOutDir: true,
     modulePreload: { polyfill: false },
     rollupOptions: {
-      input: { auth: resolve(import.meta.dirname, 'react/auth.jsx'), student: resolve(import.meta.dirname, 'react/student.jsx'), parent: resolve(import.meta.dirname, 'react/parent.js'), teacher: resolve(import.meta.dirname, 'react/teacher.js') },
+      input: { auth: resolve(import.meta.dirname, 'react/auth.jsx'), student: resolve(import.meta.dirname, 'react/student.jsx'), parent: resolve(import.meta.dirname, 'react/parent.js'), teacher: resolve(import.meta.dirname, 'react/teacher.js'), console: resolve(import.meta.dirname, 'react/console.js') },
       output: { entryFileNames: '[name].js', chunkFileNames: '[name].js' }
     }
   }

@@ -168,6 +168,17 @@ test("faculty see today's classes with room, status, enrolment and can start att
   assert.equal((await t1.get(`/api/faculty/today?teacherId=${ctx.teacher2._id}`)).status, 403);
 });
 
+test('an unchanged copy of a timetable can be approved: it does not clash with the version it replaces', async () => {
+  await reset();
+  const v1 = await draft();
+  await hod.post(`/api/timetable/${v1._id}/entries`, entry());
+  await hod.post(`/api/timetable/${v1._id}/approve`);
+  const v2 = (await hod.post('/api/timetable', { sectionId: String(ctx.section._id), academicSessionId: String(ctx.academicSession._id), effectiveFrom: addDays(today, 1) })).body.data;
+  const approved = await hod.post(`/api/timetable/${v2._id}/approve`);
+  assert.equal(approved.status, 200, JSON.stringify(approved.body));
+  assert.equal((await M.Timetable.findById(v1._id)).status, 'archived');
+});
+
 test('a changed timetable keeps history: new version archives the old one and cancels only unmarked future classes', async () => {
   await reset();
   const v1 = await draft();
