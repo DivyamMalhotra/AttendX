@@ -36,6 +36,13 @@ exports.sheet = asyncHandler(async (req, res) => {
 });
 
 /* ---- faculty ---- */
+/** A teacher opens the sheet of an examination only for a subject they teach (no department scope involved). */
+exports.facultySheet = asyncHandler(async (req, res) => {
+  const exam = await Exam.findOne({ _id: req.params.id, college: req.college._id }).populate('subject', 'teacher').lean();
+  if (!exam) throw notFound('Examination not found.');
+  if (String(exam.subject?.teacher) !== String(req.user._id)) throw forbidden('This examination is not assigned to you.');
+  ok(res, await exams.marksSheet({ ...ctx(req), id: req.params.id }));
+});
 exports.facultyList = asyncHandler(async (req, res) => ok(res, await exams.list(req.college._id, { teacherId: req.user._id })));
 exports.saveMarks = asyncHandler(async (req, res) => ok(res, await exams.saveMarks({ ...ctx(req), id: req.params.id, entries: req.body.entries, reason: req.body.reason })));
 exports.submit = asyncHandler(async (req, res) => ok(res, await exams.submit({ ...ctx(req), id: req.params.id })));

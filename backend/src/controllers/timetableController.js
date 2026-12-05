@@ -31,8 +31,9 @@ exports.mine = asyncHandler(async (req, res) => {
 });
 
 exports.unmarked = asyncHandler(async (req, res) => {
-  const sectionIds = await allowedSectionIds(req, 'attendance.view');
   const teacherOnly = !req.perms.can('attendance.view');
+  // a teacher sees their own classes; department scope only applies to staff who may view attendance
+  const sectionIds = teacherOnly ? undefined : await allowedSectionIds(req, 'attendance.view');
   ok(res, await lifecycle.listUnmarked({ college: req.college, sectionIds, teacherId: teacherOnly ? req.user._id : undefined }));
 });
 

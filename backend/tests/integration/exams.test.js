@@ -97,6 +97,11 @@ test('scheduling validates input, blocks clashes and tells the students', async 
 
 test('marks entry: assigned faculty only, bounded, all-or-nothing, with a full change history', async () => {
   const id = await examAt('draft', 'Quiz 1', ctx.subjects.ds, t1, []);
+  const mine = await sheet(t1, id);
+  assert.equal(mine.editable, true, 'the assigned teacher can open the marks sheet');
+  assert.equal(mine.students.length, 3);
+  assert.equal((await t2.get(`/api/faculty/exams/${id}/marks`)).status, 403, "another teacher's sheet");
+  assert.equal((await s1.get(`/api/faculty/exams/${id}/marks`)).status, 403);
   assert.equal((await t2.put(`/api/faculty/exams/${id}/marks`, { entries: entries([50, 50, 50]) })).status, 403, "another teacher's exam");
   assert.equal((await s1.put(`/api/faculty/exams/${id}/marks`, { entries: entries([50, 50, 50]) })).status, 403);
 

@@ -31,7 +31,7 @@ router.post('/materials', need('assignments.manage'), uploadFiles('materials', {
 router.delete('/materials/:id', need('assignments.manage'), validate(av.id), asg.removeMaterial);
 
 router.get('/exams', examCtrl.facultyList);
-router.get('/exams/:id/marks', validate(ev.id), examCtrl.sheet);
+router.get('/exams/:id/marks', validate(ev.id), examCtrl.facultySheet);
 router.put('/exams/:id/marks', validate(ev.marks), examCtrl.saveMarks);
 router.post('/exams/:id/submit', validate(ev.id), examCtrl.submit);
 

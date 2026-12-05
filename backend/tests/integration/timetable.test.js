@@ -245,6 +245,7 @@ test('unmarked incidents can be explained, closed or cancelled by the right peop
 
   const list = await hod.get('/api/timetable/unmarked');
   assert.ok(list.body.data.some(s => String(s._id) === String(ds._id)));
+  assert.equal((await t1.get('/api/timetable/unmarked')).body.data.some(s => String(s._id) === String(ds._id)), true, 'the assigned teacher sees their own');
   assert.equal((await t2.get('/api/timetable/unmarked')).body.data.some(s => String(s._id) === String(ds._id)), false, 'faculty only see their own');
 
   // late marking turns it into a normal submitted class

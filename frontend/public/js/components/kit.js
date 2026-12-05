@@ -14,7 +14,7 @@ export const can = (ctx, ...perms) => perms.some(p => ctx.user.permissions && ct
 
 export const badge = (tone, text) => html`<span class="badge badge-${tone}">${cap(text)}</span>`;
 
-const STATUS_TONES = {
+export const STATUS_TONES = {
   active: 'green', published: 'green', approved: 'green', completed: 'green', paid: 'green', success: 'green', ok: 'green', returned: 'green', checked_in: 'green',
   pending: 'amber', requested: 'amber', processing: 'amber', draft: 'gray', previewed: 'amber', submitted: 'blue', reviewed: 'blue', locked: 'blue', allocated: 'blue', issued: 'blue',
   rejected: 'red', failed: 'red', cancelled: 'gray', closed: 'gray', ended: 'gray', withdrawn: 'gray', waived: 'gray', void: 'gray', lost: 'red', unmarked: 'red', skipped: 'gray', open: 'blue'

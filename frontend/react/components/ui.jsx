@@ -1,6 +1,7 @@
 // Small building blocks used on many screens.
 import { cap, formatPct } from '../../public/js/utils/format.js';
 import { icons } from '../../public/js/components/icons.js';
+import { STATUS_TONES } from '../../public/js/components/kit.js';
 
 /** An icon from the app's shared icon set (developer-written SVG, never user text). */
 export const Icon = ({ name }) => <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: String(icons[name]) }} />;
@@ -23,6 +24,9 @@ export function StatusBadge({ status, label }) {
   const [tone, text] = STATUS[status] || ['gray', status];
   return <Badge tone={tone}>{String(label || text)}</Badge>;
 }
+
+/** A coloured label for any record status (class, exam, request...). */
+export const StatusPill = ({ status }) => <Badge tone={STATUS_TONES[status] || 'gray'}>{String(status)}</Badge>;
 
 export function PageHeader({ title, subtitle, actions }) {
   return (
