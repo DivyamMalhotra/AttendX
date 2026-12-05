@@ -11,3 +11,15 @@ Plain HTML, CSS and JavaScript modules, with no framework. The backend serves `p
 After changing any file in `public/css/`, run `node scripts/build-css.js` (or `npm run build:css` from this folder).
 
 Full explanation: [../docs/architecture.md](../docs/architecture.md).
+
+## React
+
+The sign-in pages are React (`react/auth.jsx` is the entry, `react/pages/` the screens, `react/components/` the shared pieces).
+The other pages are still plain JavaScript and are being moved role by role.
+
+After changing anything in `react/`, rebuild and commit `public/app/` too:
+
+```bash
+npm install
+npm run build
+```

@@ -2,10 +2,17 @@
   "name": "attendx-frontend",
   "version": "2.0.0",
   "private": true,
-  "description": "AttendX browser app: plain HTML, CSS and JavaScript modules, served as static files by the backend. No build step except bundling the stylesheet.",
+  "description": "AttendX browser app. React pages are in react/ and are built into public/app/; the pages not yet moved are plain JavaScript in public/js/.",
   "scripts": {
     "build:css": "node scripts/build-css.js",
     "check:css": "node scripts/build-css.js --check",
-    "build:icons": "node scripts/make-icons.js"
+    "build:icons": "node scripts/make-icons.js",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^7.3.8"
   }
 }

@@ -61,7 +61,7 @@ async function run({ password: fixedPassword, mustChange = true, quiet = false }
   await models.User.updateMany({ college: college._id, role: { $in: ['student', 'teacher', 'admin'] } }, { $set: { mustChangePassword: mustChange } });
 
   const { accounts, notes } = await populateCampus({ college, hod, teachers, section, subjects, profiles, academicSession, password, domain: DOMAIN, mustChange });
-  console.log(`\nCollege code: ${CODE}\nPassword for ALL demo users: ${password}   (each must change it at first sign-in)\n`);
+  console.log(`\nCollege code: ${CODE}\nPassword for ALL demo users: ${password}${mustChange ? '   (each must change it at first sign-in)' : ''}\n`);
   console.log(`  Administrator: admin@${DOMAIN}`);
   console.log(`  Teachers: sameer.khanna@${DOMAIN}, reema.mathur@${DOMAIN}`);
   console.log(`  Students: ${STUDENTS.slice(0, 3).map(n => `${n.toLowerCase().replace(/[^a-z]+/g, '.')}@student.${DOMAIN}`).join(', ')} ...`);
