@@ -1,0 +1,1 @@
+import{r,j as t}from"./pwa.js";function p(e){const[s,a]=r.useState(!1);return t.jsxs("span",{className:"pw-wrap",children:[t.jsx("input",{...e,"data-pw-toggle":"1",type:s?"text":"password"}),t.jsx("button",{type:"button",className:"pw-toggle","aria-pressed":s,"aria-label":s?"Hide password":"Show password",onClick:()=>a(!s),children:s?"Hide":"Show"})]})}export{p as P};

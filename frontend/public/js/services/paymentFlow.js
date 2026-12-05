@@ -55,6 +55,7 @@ function showResult(modalEl, payment, { onDone, close }) {
   const body = $('.modal-body', modalEl);
   mount(body, html`${resultView(payment)}<div class="field-error modal-error" role="alert" hidden></div>`);
   const footer = $('.modal-footer', modalEl);
+  footer.style.display = '';   // the gateway step hides it
   mount(footer, html`
     ${payment.status === 'pending' ? html`<button type="button" class="btn btn-outline" data-act="sync">Check status</button>` : ''}
     ${payment.status === 'success' && payment.receiptNo ? html`<button type="button" class="btn btn-outline" data-act="receipt">${icons.download} Download receipt</button>` : ''}
@@ -189,6 +190,7 @@ async function runGateway(modalEl, order, collegeName, { onDone, close }) {
     showResult(modalEl, payment, { onDone, close });
   } catch (err) {
     mount($('.modal-body', modalEl), html`<div class="confirm-screen"><div class="confirm-icon failed">${icons.x}</div><h2>Payment could not be completed</h2><p>${err.message}</p></div>`);
+    $('.modal-footer', modalEl).style.display = '';
     mount($('.modal-footer', modalEl), html`<button type="button" class="btn btn-primary" data-act="close">Close</button>`);
     $('[data-act=close]', modalEl).addEventListener('click', () => { close(); onDone(); });
   }

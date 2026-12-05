@@ -14,8 +14,8 @@ Full explanation: [../docs/architecture.md](../docs/architecture.md).
 
 ## React
 
-The sign-in pages are React (`react/auth.jsx` is the entry, `react/pages/` the screens, `react/components/` the shared pieces).
-The other pages are still plain JavaScript and are being moved role by role.
+The sign-in pages, the student app and the parent portal's marks and fees screens are React (`react/auth.jsx`, `react/student.jsx` and `react/parent.js` are the entry points; each screen is one file in `react/pages/`, `react/student/` or `react/shared/`). The header, menus, dialogs and payment pop-up are still shared plain JavaScript.
+The teacher and console pages are still plain JavaScript and are being moved role by role.
 
 After changing anything in `react/`, rebuild and commit `public/app/` too:
 

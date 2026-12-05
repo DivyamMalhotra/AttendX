@@ -30,6 +30,7 @@ export function readForm(root) {
   const out = {};
   $$('[name]', root).forEach(el => {
     if (el.type === 'checkbox') out[el.name] = el.checked;
+    else if (el.type === 'radio') { if (el.checked) out[el.name] = el.value; }   // only the selected one counts
     else if (el.type === 'file') out[el.name] = el.files[0] || null;
     else out[el.name] = typeof el.value === 'string' ? el.value.trim() : el.value;
   });
