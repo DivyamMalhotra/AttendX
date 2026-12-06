@@ -34,5 +34,11 @@ module.exports = {
   LeaveType: require('./LeaveType'),
   ...require('./Mentoring'),
   ...require('./Facilities'),
+  Ticket: require('./Helpdesk').Ticket,
+  SurveyRound: require('./Survey').SurveyRound,
+  SurveyResponse: require('./Survey').SurveyResponse,
+  SurveyReceipt: require('./Survey').SurveyReceipt,
+  PlacementOpening: require('./Placement').PlacementOpening,
+  PlacementApplication: require('./Placement').PlacementApplication,
   ...require('./infra')
 };

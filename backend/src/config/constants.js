@@ -102,6 +102,8 @@ const NOTIFICATION_TYPES = Object.freeze({
   UNMARKED_CLASS: 'unmarked_class',
   LIBRARY: 'library',
   MENTOR: 'mentor',
+  HELPDESK: 'helpdesk',
+  PLACEMENT: 'placement',
   SYSTEM: 'system'
 });
 
@@ -125,6 +127,8 @@ const NOTIFICATION_CATALOG = Object.freeze({
   unmarked_class: { email: true, sms: false, mandatory: false },
   library: { email: true, sms: false, mandatory: false },
   mentor: { email: false, sms: false, mandatory: false },
+  helpdesk: { email: true, sms: false, mandatory: false },
+  placement: { email: true, sms: false, mandatory: false },
   system: { email: false, sms: false, mandatory: false }
 });
 

@@ -30,6 +30,26 @@ router.get('/materials', validate(av.materialList), asg.myMaterials);
 router.get('/results', examCtrl.myResults);
 router.get('/report-card', validate(ev.reportCard), examCtrl.myReportCard);
 router.get('/attendance', student.attendance);
+router.get('/forecast', async (req, res, next) => {
+  try { res.json({ data: await require('../services/predictionService').forStudent({ college: req.college, profile: req.student }) }); } catch (e) { next(e); }
+});
+const help = require('../controllers/helpdeskController');
+const hv = require('../validators/helpdesk');
+router.get('/helpdesk', help.mine);
+router.post('/helpdesk', validate(hv.open), help.open);
+router.get('/helpdesk/:id', validate(hv.id), help.detail);
+router.post('/helpdesk/:id/reply', validate(hv.reply), help.reply);
+router.post('/helpdesk/:id/close', validate(hv.id), help.close);
+const survey = require('../controllers/surveyController');
+const sv2 = require('../validators/surveys');
+router.get('/surveys', survey.openForStudent);
+router.post('/surveys/:id/subjects/:subjectId', validate(sv2.submit), survey.submit);
+const place = require('../controllers/placementController');
+const pv = require('../validators/placement');
+router.get('/placement', place.openings);
+router.get('/placement/applications', place.mine);
+router.post('/placement/applications/:id/withdraw', validate(pv.id), place.withdraw);
+router.post('/placement/:id/apply', validate(pv.apply), place.apply);
 router.get('/profile', student.profile);
 router.patch('/profile', validate(sv.profileUpdate), student.updateProfile);
 

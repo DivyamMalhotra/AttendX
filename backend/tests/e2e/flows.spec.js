@@ -61,7 +61,7 @@ test('every administrator console page loads without an error', async ({ page })
 test('every student page loads without an error', async ({ page }) => {
   await login(page, 's1@e2e.edu');
   await page.waitForURL('**/student.html**');
-  await noErrorOn(page, '/student.html', ['dashboard', 'attendance', 'qr', 'timetable', 'duty-leave', 'assignments', 'materials', 'results', 'fees', 'payments', 'campus', 'announcements', 'notifications', 'timeline', 'profile']);
+  await noErrorOn(page, '/student.html', ['dashboard', 'attendance', 'qr', 'timetable', 'duty-leave', 'assignments', 'materials', 'results', 'fees', 'payments', 'campus', 'announcements', 'notifications', 'timeline', 'profile', 'insights', 'helpdesk', 'feedback', 'placement']);
 });
 
 test('a HOD only sees departmental academic tools and no system, fee or parent tools', async ({ page }) => {
@@ -71,7 +71,7 @@ test('a HOD only sees departmental academic tools and no system, fee or parent t
   const tabs = (await page.locator('.ws-tab').allTextContents()).map(t => t.trim()).join('|');
   expect(tabs).toMatch(/Attendance/);
   expect(tabs).not.toMatch(/Admin|Fees|Campus/);
-  await noErrorOn(page, '/hod.html', ['students', 'attendance', 'analytics', 'at-risk', 'exams', 'data']);
+  await noErrorOn(page, '/hod.html', ['students', 'attendance', 'analytics', 'at-risk', 'exams', 'data', 'helpdesk', 'surveys', 'placement']);
   for (const hidden of ['settings', 'system', 'audit', 'access', 'mentoring', 'library']) {
     await page.goto(`/hod.html#${hidden}`);
     await expect(page).not.toHaveURL(new RegExp(`#${hidden}$`));
@@ -82,7 +82,7 @@ test('a HOD only sees departmental academic tools and no system, fee or parent t
 test('every teacher page loads and the QR window shows a code', async ({ page }) => {
   await login(page, 't1@e2e.edu');
   await page.waitForURL('**/teacher.html**');
-  await noErrorOn(page, '/teacher.html', ['today', 'classes', 'exams', 'attendance-watch', 'duty-leave', 'announcements']);
+  await noErrorOn(page, '/teacher.html', ['today', 'classes', 'exams', 'attendance-watch', 'duty-leave', 'announcements', 'insights']);
   await page.goto('/teacher.html#today');
   const qr = page.getByRole('button', { name: /QR \/ code/ }).first();
   if (await qr.count()) {

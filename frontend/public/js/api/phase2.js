@@ -176,3 +176,47 @@ export const systemApi = {
 export const parentApi = {
   children: () => api.get('/api/parent/children')
 };
+
+/** Attendance forecast (student) and class insights (teacher). */
+export const forecastApi = {
+  student: () => api.get('/api/student/forecast'),
+  teacher: () => api.get('/api/faculty/insights')
+};
+
+/** Helpdesk. `student*` calls are for the signed-in student; the rest are for staff. */
+export const helpdeskApi = {
+  mine: () => api.get('/api/student/helpdesk'),
+  open: body => api.post('/api/student/helpdesk', body),
+  studentDetail: id => api.get(`/api/student/helpdesk/${id}`),
+  studentReply: (id, body) => api.post(`/api/student/helpdesk/${id}/reply`, { body }),
+  studentClose: id => api.post(`/api/student/helpdesk/${id}/close`),
+  inbox: query => api.getPage('/api/admin/helpdesk', query),
+  waiting: () => api.get('/api/admin/helpdesk/waiting'),
+  detail: id => api.get(`/api/admin/helpdesk/${id}`),
+  reply: (id, body) => api.post(`/api/admin/helpdesk/${id}/reply`, { body }),
+  setStatus: (id, status) => api.post(`/api/admin/helpdesk/${id}/status`, { status })
+};
+
+export const surveyApi = {
+  open: () => api.get('/api/student/surveys'),
+  answer: (roundId, subjectId, body) => api.post(`/api/student/surveys/${roundId}/subjects/${subjectId}`, body),
+  list: () => api.get('/api/admin/surveys'),
+  sections: () => api.get('/api/admin/surveys/sections'),
+  create: body => api.post('/api/admin/surveys', body),
+  summary: id => api.get(`/api/admin/surveys/${id}/summary`),
+  close: id => api.post(`/api/admin/surveys/${id}/close`)
+};
+
+export const placementApi = {
+  openings: () => api.get('/api/student/placement'),
+  apply: (id, note) => api.post(`/api/student/placement/${id}/apply`, note ? { note } : {}),
+  mine: () => api.get('/api/student/placement/applications'),
+  withdraw: id => api.post(`/api/student/placement/applications/${id}/withdraw`),
+  list: () => api.get('/api/admin/placement'),
+  departments: () => api.get('/api/admin/placement/departments'),
+  create: body => api.post('/api/admin/placement', body),
+  close: id => api.post(`/api/admin/placement/${id}/close`),
+  reopen: id => api.post(`/api/admin/placement/${id}/reopen`),
+  applicants: id => api.get(`/api/admin/placement/${id}/applicants`),
+  move: (id, status, note) => api.post(`/api/admin/placement/applications/${id}/status`, { status, note })
+};

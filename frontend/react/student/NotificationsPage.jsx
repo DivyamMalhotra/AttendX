@@ -4,8 +4,8 @@ import { PageHeader, Empty } from '../components/ui.jsx';
 import { toast } from '../../public/js/components/toast.js';
 import { formatDateTime } from '../../public/js/utils/format.js';
 
-const TONE = { attendance_shortage: 'red', attendance_recovered: 'green', duty_leave: 'blue', payment: 'green' };
-const LABEL = { attendance_shortage: 'Attendance', attendance_recovered: 'Attendance', duty_leave: 'Duty leave', payment: 'Payment' };
+const TONE = { attendance_shortage: 'red', attendance_recovered: 'green', duty_leave: 'blue', payment: 'green', helpdesk: 'blue', placement: 'green' };
+const LABEL = { attendance_shortage: 'Attendance', attendance_recovered: 'Attendance', duty_leave: 'Duty leave', payment: 'Payment', helpdesk: 'Helpdesk', placement: 'Placement' };
 
 function Notifications({ data, refresh }) {
   const { rows, meta } = data;

@@ -1,34 +1,9 @@
-import { useEffect, useRef } from 'react';
 import { page } from '../lib/page.jsx';
 import { analyticsApi } from '../../public/js/api/phase2.js';
 import { PageHeader, StatCards, DataTable, Card } from '../components/ui.jsx';
+import { Chart, BAR, loadChartLibrary } from '../components/Chart.jsx';
 import { formatMoney } from '../../public/js/utils/format.js';
 
-/** Chart.js is served by this server (/vendor/chart.umd.js), loaded only when this page opens. */
-function loadChartLibrary() {
-  if (window.Chart) return Promise.resolve(window.Chart);
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = '/vendor/chart.umd.js';
-    script.onload = () => resolve(window.Chart);
-    script.onerror = () => reject(new Error('Charts could not be loaded.'));
-    document.head.appendChild(script);
-  });
-}
-
-/** One chart. React owns the canvas; Chart.js draws on it and is cleaned up when it leaves. */
-function Chart({ library, type, labels, values, label, color, options, height = 200, title }) {
-  const canvas = useRef(null);
-  useEffect(() => {
-    if (!library) return undefined;
-    const dataset = type === 'line' ? { label, data: values, borderColor: color, spanGaps: true } : { label, data: values, backgroundColor: color };
-    const chart = new library(canvas.current, { type, data: { labels, datasets: [dataset] }, options });
-    return () => chart.destroy();
-  }, []);
-  return <canvas ref={canvas} height={height} aria-label={title} role="img" />;
-}
-
-const BAR = { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } };
 const percent = value => (value === null || value === undefined ? '—' : `${value}%`);
 
 function Analytics({ data, ctx }) {

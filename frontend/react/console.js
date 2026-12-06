@@ -25,6 +25,10 @@ import FeeAssignments from './fees/FeeAssignments.jsx';
 import Transactions from './fees/Transactions.jsx';
 import FeeReports from './fees/FeeReports.jsx';
 import Refunds from './fees/Refunds.jsx';
+import Helpdesk, { StaffTicket } from './console/Helpdesk.jsx';
+import Surveys, { SurveyResults } from './console/Surveys.jsx';
+import Placement, { PlacementApplicants } from './console/Placement.jsx';
+import { helpdeskApi } from '../public/js/api/phase2.js';
 import { leaveReviewPage } from './shared/LeaveReview.jsx';
 
 const UnassignedLeave = leaveReviewPage({
@@ -62,6 +66,9 @@ const ALL_ENTRIES = [
   ['Fees', 'fees/reports', 'Reports', 'chart', FeeReports, ['fees.view'], [C]],
   ['Fees', 'fees/refunds', 'Refunds & late fees', 'receipt', Refunds, ['refunds.request', 'refunds.approve', 'latefees.waive', 'fees.configure'], [C]],
   ['Campus', 'library', 'Library', 'classes', Library, ['library.manage'], [A]],
+  ['Campus', 'helpdesk', 'Helpdesk', 'bell', Helpdesk, ['helpdesk.manage'], [A, H, C, E]],
+  ['Campus', 'surveys', 'Feedback surveys', 'chart', Surveys, ['surveys.manage'], [A, H]],
+  ['Campus', 'placement', 'Placements', 'users', Placement, ['placement.manage'], [A, H]],
   ['Data', 'data', 'Import & export', 'download', ImportExport, ['imports.manage', 'reports.export'], [A, E, H]],
   ['Admin', 'settings', 'Settings', 'gear', Settings, ['settings.manage'], [A]],
   ['Admin', 'system', 'Jobs & backups', 'gear', JobsBackups, ['system.health', 'system.jobs', 'system.backup'], [A]],
@@ -77,11 +84,11 @@ const ENTRIES = ALL_ENTRIES
 const WORKSPACE = ADMIN_PAGE
   ? { settings: 'Settings', system: 'System', audit: 'System',
       sections: 'College', teachers: 'College', students: 'College', access: 'College', mentoring: 'College', timetable: 'College',
-      'leave-types': 'College', 'duty-leave': 'College', announcements: 'College', library: 'College',
+      'leave-types': 'College', 'duty-leave': 'College', announcements: 'College', library: 'College', helpdesk: 'College', surveys: 'College', placement: 'College',
       overview: 'Reports', attendance: 'Reports', analytics: 'Reports', exams: 'Reports', data: 'Reports' }
   : { overview: 'Overview', students: 'People', attendance: 'Attendance', analytics: 'Attendance', 'at-risk': 'Attendance', exams: 'Academics',
-      'fees/overview': 'Fees', 'fees/structures': 'Fees', 'fees/assign': 'Fees', 'fees/transactions': 'Fees', 'fees/reports': 'Fees', 'fees/refunds': 'Fees', data: 'Data' };
-const ORDER = ADMIN_PAGE ? ['Settings', 'System', 'College', 'Reports'] : ['Overview', 'People', 'Attendance', 'Academics', 'Fees', 'Campus', 'Data'];
+      'fees/overview': 'Fees', 'fees/structures': 'Fees', 'fees/assign': 'Fees', 'fees/transactions': 'Fees', 'fees/reports': 'Fees', 'fees/refunds': 'Fees', helpdesk: 'Services', surveys: 'Services', placement: 'Services', data: 'Data' };
+const ORDER = ADMIN_PAGE ? ['Settings', 'System', 'College', 'Reports'] : ['Overview', 'People', 'Attendance', 'Academics', 'Fees', 'Services', 'Data'];
 const ORDERED = ENTRIES.map(e => [WORKSPACE[e[1]] || e[0], ...e.slice(1)]).sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
 
 // This only decides what the interface offers; the server checks the role and permission again on every request.
@@ -104,6 +111,9 @@ const route = (pattern, menu, screen, permissions, roles) => ({
 
 const routes = ENTRIES.map(([, key, , , screen, permissions, roles]) => route(key, key, screen, permissions, roles));
 routes.push(route('timetable/:id', 'timetable', Timetables, ['timetable.manage', 'timetable.view'], [A]));
+routes.push(route('helpdesk/:id', 'helpdesk', StaffTicket, ['helpdesk.manage'], [A, H, C, E]));
+routes.push(route('surveys/:id', 'surveys', SurveyResults, ['surveys.manage'], [A, H]));
+routes.push(route('placement/:id', 'placement', PlacementApplicants, ['placement.manage'], [A, H]));
 
 // Old bookmarks keep working: each former fee address forwards to its new home.
 const LEGACY = { 'fee-structures': 'fees/structures', 'fee-assignments': 'fees/assign', transactions: 'fees/transactions', finance: 'fees/refunds' };
@@ -114,4 +124,10 @@ startApp({
   nav,
   routes,
   defaultRoute: user => (ADMIN_PAGE ? 'settings' : nav(user)[0]?.items[0]?.route || 'overview')
+}).then(ctx => {
+  if (!ctx || !(ctx.user.permissions || []).includes('helpdesk.manage')) return;
+  // The Helpdesk menu shows how many tickets are waiting, and updates when a student writes.
+  const refreshBadge = () => helpdeskApi.waiting().then(r => ctx.shell.setBadge('helpdesk', r.waiting)).catch(() => {});
+  refreshBadge();
+  ctx.live.always('ticket.updated', refreshBadge);
 });

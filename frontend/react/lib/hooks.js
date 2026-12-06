@@ -38,3 +38,14 @@ export function useList(first, fetchList, key) {
 
   return [data, reload];
 }
+
+/** Calls `handler` whenever the server pushes a live event of this type (only while the screen is shown). */
+export function useLive(ctx, type, handler) {
+  const latest = useRef(handler);
+  latest.current = handler;
+  useEffect(() => {
+    let on = true;
+    ctx.live.on(type, () => { if (on) latest.current(); });
+    return () => { on = false; };
+  }, []);
+}

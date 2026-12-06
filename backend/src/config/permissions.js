@@ -49,7 +49,10 @@ const PERMISSIONS = [
   ['analytics.atRisk', 'View the at-risk student list', 'Analytics'],
   ['reports.export', 'Export reports and data as CSV', 'Analytics'],
   ['imports.manage', 'Run bulk imports', 'Data'],
-  ['timeline.view', 'View a student activity timeline', 'Students']
+  ['timeline.view', 'View a student activity timeline', 'Students'],
+  ['helpdesk.manage', 'Answer helpdesk tickets raised by students', 'Helpdesk'],
+  ['surveys.manage', 'Run feedback surveys and read their summaries', 'Feedback'],
+  ['placement.manage', 'Post placement openings and track applicants', 'Placement']
 ].map(([key, label, group]) => ({ key, label, group }));
 
 const PERMISSION_KEYS = new Set(PERMISSIONS.map(p => p.key));
@@ -65,12 +68,12 @@ const BASE_ROLE_PERMISSIONS = Object.freeze({
   admin: ['*'],
   // The HOD oversees the academics of the departments assigned to that HOD. Every permission here is DEPARTMENT-scoped
   // (see DEPARTMENT_ROLES): it applies only inside user.departments and never reaches settings, jobs, backups or audit logs.
-  hod: ['attendance.view', 'analytics.view', 'analytics.atRisk', 'students.view', 'results.view', 'reports.export', 'timeline.view'],
+  hod: ['attendance.view', 'analytics.view', 'analytics.atRisk', 'students.view', 'results.view', 'reports.export', 'timeline.view', 'helpdesk.manage', 'surveys.manage', 'placement.manage'],
   teacher: ['attendance.mark', 'attendance.correct', 'timetable.view', 'marks.enter', 'assignments.manage', 'leave.review'],
   student: [],
   // Fixed permission sets of the support roles. Neither touches attendance.
-  accounts_clerk: ['dashboard.view', 'fees.view', 'fees.configure', 'fees.assign', 'payments.view', 'payments.reconcile', 'refunds.request', 'refunds.approve', 'latefees.waive', 'reports.export', 'students.view'],
-  exam_cell: ['dashboard.view', 'exams.configure', 'marks.review', 'marks.upload', 'results.publish', 'results.reopen', 'results.view', 'imports.manage', 'reports.export', 'students.view'],
+  accounts_clerk: ['dashboard.view', 'fees.view', 'fees.configure', 'fees.assign', 'payments.view', 'payments.reconcile', 'refunds.request', 'refunds.approve', 'latefees.waive', 'reports.export', 'students.view', 'helpdesk.manage'],
+  exam_cell: ['dashboard.view', 'exams.configure', 'marks.review', 'marks.upload', 'results.publish', 'results.reopen', 'results.view', 'imports.manage', 'reports.export', 'students.view', 'helpdesk.manage'],
   // The Parent portal has its own routes that check the verified parent-student link; no console permission.
   parent: []
 });

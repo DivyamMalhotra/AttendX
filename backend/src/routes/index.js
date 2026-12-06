@@ -25,6 +25,9 @@ module.exports = ({ limiters }) => {
   router.use('/admin/library', ...staffConsole, facilities.library);
   router.use('/admin/fees', ...staffConsole, require('./feeAdminRoutes'));
   router.use('/admin/data', ...staffConsole, require('./dataRoutes'));
+  router.use('/admin/helpdesk', ...staffConsole, require('./helpdeskRoutes'));
+  router.use('/admin/surveys', ...staffConsole, require('./surveyRoutes'));
+  router.use('/admin/placement', ...staffConsole, require('./placementRoutes'));
   router.use('/admin/analytics', ...staffConsole, require('./analyticsRoutes'));
   router.use('/admin/exams', ...staffConsole, require('./examRoutes'));
   router.use('/admin', ...staffConsole, require('./adminRoutes'));

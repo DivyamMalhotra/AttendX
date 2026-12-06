@@ -7,13 +7,14 @@ import Summary from './teacher/SummaryPage.jsx';
 import Exams from './teacher/ExamsPage.jsx';
 import AttendanceWatch from './teacher/AttendanceWatchPage.jsx';
 import LeaveRequests from './teacher/LeaveRequestsPage.jsx';
+import Insights from './teacher/InsightsPage.jsx';
 import Announcements from './shared/AnnouncementsPage.jsx';
 
 const item = (key, label, icon) => ({ key, route: key, label, icon });
 
 const nav = [
   { section: 'Home', items: [item('today', 'Today', 'clock'), item('announcements', 'Announcements', 'bell')] },
-  { section: 'Attendance', items: [item('classes', 'My classes', 'classes'), item('attendance-watch', 'Attendance watch', 'alert'), item('duty-leave', 'Leave requests', 'calendar')] },
+  { section: 'Attendance', items: [item('classes', 'My classes', 'classes'), item('attendance-watch', 'Attendance watch', 'alert'), item('insights', 'Class insights', 'chart'), item('duty-leave', 'Leave requests', 'calendar')] },
   { section: 'Academics', items: [item('exams', 'Examinations', 'list')] }
 ];
 
@@ -29,6 +30,7 @@ const routes = [
   route('exam/:id', 'exams', Exams),
   route('attendance-watch', 'attendance-watch', AttendanceWatch),
   route('duty-leave', 'duty-leave', LeaveRequests),
+  route('insights', 'insights', Insights),
   route('announcements', 'announcements', Announcements)
 ];
 

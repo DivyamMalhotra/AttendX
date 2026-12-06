@@ -14,6 +14,9 @@ const { requirePermission: need } = require('../middleware/permissions');
 
 /** Mounted at /api/faculty behind requireAuth + requireRole(teacher, admin). */
 router.get('/subjects', ctrl.subjects);
+router.get('/insights', async (req, res, next) => {
+  try { res.json({ data: await require('../services/predictionService').forTeacher({ college: req.college, teacher: req.user }) }); } catch (e) { next(e); }
+});
 
 // Examinations assigned to the faculty member: marks entry, drafts, submission for review.
 // Assignments and study material for the subjects this teacher teaches.
