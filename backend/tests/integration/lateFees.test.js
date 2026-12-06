@@ -213,7 +213,7 @@ test('college settings: partial updates merge, unknown keys are refused, and onl
   assert.equal(s.library.maxActiveIssues, before.library.maxActiveIssues, 'other library settings survive');
   assert.equal(s.smsEnabled, true);
   assert.deepEqual([s.parentVisibility.payments, s.parentVisibility.attendance], [true, true]);
-  assert.deepEqual([s.qr.geofence.enabled, s.qr.geofence.lat, s.qr.geofence.radiusMeters], [true, 30.5, 200]);
+  assert.deepEqual([s.qr.geofence.enabled, s.qr.geofence.lat, s.qr.geofence.radiusMeters], [true, 30.5, 50]);
 
   assert.equal((await hod.patch('/api/admin/settings', { notifications: { announcement: { sms: true } } })).status, 200);
   assert.equal((await hod.patch('/api/admin/settings', { notifications: { announcement: { email: false } } })).status, 200);

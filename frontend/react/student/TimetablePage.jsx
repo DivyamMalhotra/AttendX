@@ -98,7 +98,7 @@ function Timetable({ data }) {
               return (
                 <div className={`row-item ${c.status === 'cancelled' ? 'alert' : ''}`} key={i}>
                   <div><div className="title">{c.subject}</div><div className="meta">{formatDate(c.date)} · {c.startTime ? `${c.startTime}–${c.endTime}` : c.slot}{c.room ? ` · Room ${c.room}` : ''}</div></div>
-                  <span className={`badge badge-${tone}`}>{label}</span>
+                  {c.status && c.status !== 'scheduled' && <span className={`badge badge-${tone}`}>{label}</span>}
                 </div>
               );
             })}

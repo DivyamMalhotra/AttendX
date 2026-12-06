@@ -7,6 +7,7 @@ process.env.NODE_ENV = 'test';
 process.env.SESSION_SECRET = 'test-secret-test-secret-test-secret-123456';
 process.env.PAYMENT_PROVIDER = process.env.PAYMENT_PROVIDER || 'simulator';
 process.env.BCRYPT_ROUNDS = '4';
+process.env.DEV_SHOW_RESET_LINK = 'false';   // the demo shortcut must not change what the tests see
 process.env.UPLOAD_DIR = require('path').join(require('os').tmpdir(), `attendx-test-uploads-${process.pid}`);
 
 const mongoose = require('mongoose');

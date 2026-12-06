@@ -10,6 +10,6 @@ module.exports = defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: 1,
   reporter: [['list']],
-  use: { baseURL: `http://127.0.0.1:${port}`, ...(channel ? { channel } : {}), trace: 'retain-on-failure' },
+  use: { geolocation: { latitude: 30.7333, longitude: 76.7794, accuracy: 10 }, permissions: ['geolocation'], baseURL: `http://127.0.0.1:${port}`, ...(channel ? { channel } : {}), trace: 'retain-on-failure' },
   webServer: { command: 'node scripts/e2e-server.js', url: `http://127.0.0.1:${port}/health`, reuseExistingServer: false, timeout: 120000, env: { E2E_PORT: port } }
 });

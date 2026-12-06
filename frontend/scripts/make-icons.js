@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const NAVY = [0x31, 0x5b, 0x46]; const WHITE = [255, 255, 255];
+const NAVY = [0x1d, 0x4e, 0xd8]; const WHITE = [255, 255, 255];
 
 function crc32(buf) {
   let c; let crc = 0xffffffff;

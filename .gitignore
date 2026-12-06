@@ -24,3 +24,6 @@ credentials/
 
 # Local tooling
 *.tmp
+
+# Real student list (personal data): keep local only
+backend/data/*.csv

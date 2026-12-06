@@ -5,7 +5,7 @@
  *
  * Pages register interest with ctx.live.on(type, fn); registrations are dropped whenever the route changes.
  */
-const TYPES = ['notification', 'payment.updated', 'refund.updated', 'qr.scan', 'ticket.updated'];
+const TYPES = ['notification', 'payment.updated', 'refund.updated', 'qr.scan', 'ticket.updated', 'assignment.submitted'];
 
 export function createLive() {
   let source = null;

@@ -17,7 +17,7 @@ function Notifications({ data, refresh }) {
       <div className="card">
         {!rows.length && <Empty>You have no notifications.</Empty>}
         {rows.map(n => (
-          <div className="list-row" key={n._id} style={n.read ? undefined : { background: 'var(--sage-2)' }}>
+          <div className="list-row" key={n._id} style={n.read ? undefined : { background: 'var(--tint-2)' }}>
             <div style={{ minWidth: 0, flex: 1 }}>
               <div className="flex gap-8 wrap">
                 <span className={`badge badge-${TONE[n.type] || 'gray'}`}>{LABEL[n.type] || 'Update'}</span>

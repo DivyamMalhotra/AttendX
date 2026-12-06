@@ -1,47 +1,52 @@
 /*
  * AttendX design tokens: the only place colours, type, spacing, radii and motion are defined.
  *
- * Identity: a warm ivory canvas, white working surfaces, deep ink text and ONE accent (forest green) used for
- * action and emphasis only. Status colours are muted and always travel with a word or icon, never colour alone.
- * Display type is a serif (page titles and headline figures); everything else is a clean sans.
+ * Identity: cool grey canvas, white working surfaces, near-black text, royal blue for action and a pale blue
+ * used sparingly as a highlight (current item, selection, key marks). Status colours are muted and always travel
+ * with a word, never colour alone. Headings and figures use Manrope; running text uses DM Sans.
  */
+@font-face{ font-family:"Manrope"; src:url('/fonts/manrope-latin-wght-normal.woff2') format('woff2'); font-weight:200 800; font-style:normal; font-display:swap; }
+@font-face{ font-family:"DM Sans"; src:url('/fonts/dm-sans-latin-wght-normal.woff2') format('woff2'); font-weight:100 1000; font-style:normal; font-display:swap; }
+
 :root{
   /* canvas and surfaces */
-  --canvas: #F5F4EE;
-  --surface: #FFFFFF;
-  --surface-2: #FAF9F5;          /* quiet fill: table headers, hover rows, wells */
-  --line: #E3E4DB;               /* hairlines */
-  --line-strong: #D4D1C4;        /* input borders */
+  --canvas: #E3E8F0;
+  --surface: #F7F9FC;
+  --surface-2: #EDF1F7;          /* quiet fill: table headers, hover rows, wells */
+  --line: #D3DAE6;               /* hairlines */
+  --line-strong: #B9C3D4;        /* input borders */
 
   /* ink */
-  --ink: #17231F;
-  --ink-2: #4A5148;
-  --stone: #737A74;
-  --stone-2: #8E948B;
+  --ink: #10141B;                /* graphite */
+  --ink-2: #394150;
+  --stone: #5B6474;
+  --stone-2: #818A9A;            /* cool grey */
 
-  /* accent: used for actions, selection and key figures only */
-  --forest: #315A46;
-  --forest-ink: #264A38;         /* pressed / hover */
-  --sage: #DCE9DF;
-  --sage-2: #EDF3EE;
+  /* accent: blue for actions, pale blue as a highlight */
+  --brand: #2F54A8;
+  --brand-ink: #233F85;         /* pressed / hover */
+  --tint: #D6E0F2;
+  --tint-2: #E8EEF8;
+  --sky: #A9BCE3;               /* pale blue: highlight only */
+  --sky-ink: #1F3670;
 
   /* status */
-  --ok: #2F6B3F;     --ok-bg: #E6F0E7;
-  --warn: #8A5A0B;   --warn-bg: #F7EDD6;
-  --bad: #A2392A;    --bad-bg: #F8E6E1;
-  --info: #44627A;   --info-bg: #E6EDF2;
+  --ok: #2F6B3F;     --ok-bg: #DFEBE2;
+  --warn: #8A5A0B;   --warn-bg: #F6ECD3;
+  --bad: #A2392A;    --bad-bg: #F7E4DE;
+  --info: #3F5F8F;   --info-bg: #DEE5F0;
 
   /* legacy names still used by older page code; they now resolve to the new identity */
-  --navy: var(--forest); --navy-dark: var(--forest-ink); --navy-active: var(--forest);
+  --navy: var(--brand); --navy-dark: var(--brand-ink); --navy-active: var(--brand);
   --page-bg: var(--canvas); --card-bg: var(--surface); --border: var(--line); --border-strong: var(--line-strong);
   --text: var(--ink); --text-muted: var(--stone); --text-faint: var(--stone-2);
   --blue: var(--info); --blue-bg: var(--info-bg); --green: var(--ok); --green-bg: var(--ok-bg);
   --red: var(--bad); --red-bg: var(--bad-bg); --amber: var(--warn); --amber-bg: var(--warn-bg);
 
   /* type */
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --fs-xs: 12px; --fs-sm: 13px; --fs-base: 14.5px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 22px; --fs-2xl: 30px;
+  --font-display: "Manrope", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font: "DM Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fs-xs: 12px; --fs-sm: 13px; --fs-base: 14.5px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 22px; --fs-2xl: 28px;
   --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
 
   /* space (4px base) */
@@ -49,14 +54,14 @@
   --page-pad: 40px;
 
   /* shape + depth: flat by default, depth only where something floats */
-  --radius-sm: 6px; --radius: 10px; --radius-lg: 16px;
+  --radius-sm: 5px; --radius: 8px; --radius-lg: 12px;
   --shadow: none;
-  --shadow-pop: 0 10px 30px rgba(32,40,32,.14), 0 1px 3px rgba(32,40,32,.08);
-  --focus: 0 0 0 2px var(--canvas), 0 0 0 4px var(--forest);
+  --shadow-pop: 0 10px 28px rgba(15,23,42,.14), 0 1px 3px rgba(15,23,42,.08);
+  --focus: 0 0 0 2px var(--canvas), 0 0 0 4px var(--brand);
 
   /* motion */
   --t-fast: .1s ease; --t-base: .16s ease;
 
   /* layout */
-  --topbar-h: 60px; --wide-w: 1440px; --tap: 44px;
+  --topbar-h: 60px; --wide-w: 1360px; --tap: 44px;
 }

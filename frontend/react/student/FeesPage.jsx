@@ -15,7 +15,7 @@ function Statement({ fee, canPay, onPay }) {
     <section className="stmt" aria-label={`Semester ${fee.semesterNumber} statement`}>
       <div className="stmt-balance">
         <div className="flex-between"><span className="lbl">Semester {fee.semesterNumber} · {fee.academicSession?.name || ''}</span><StatusBadge status={fee.status} /></div>
-        <div className={`amt ${owed ? 'due' : 'clear'}`}>{formatMoney(fee.outstandingPaise)}</div>
+        <div className={`amt ${owed ? (fee.overdue ? 'due' : '') : 'clear'}`}>{formatMoney(fee.outstandingPaise)}</div>
         <div className="muted small">
           {owed ? 'Outstanding balance' : 'Paid in full. Thank you.'}
           {fee.dueDate && <> · <span className={fee.overdue ? 'text-red strong' : ''}>{fee.overdue ? 'overdue since' : 'due'} {formatDate(fee.dueDate)}</span></>}

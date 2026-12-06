@@ -5,6 +5,7 @@ const { badRequest, forbidden, notFound, conflict } = require('../utils/errors')
 const { describe, removeFile, resolveStored } = require('../middleware/upload');
 const notifications = require('./notificationService');
 const audit = require('./auditService');
+const live = require('./liveService');
 
 /** Faculty manage coursework for subjects they teach; administrators holding everything may act on any. */
 async function loadSubjectFor(actor, perms, college, subjectId) {
@@ -175,6 +176,14 @@ async function listForStudent({ college, profile }) {
 }
 
 /** Submit or resubmit. The deadline, late policy and resubmission policy are enforced on the server clock. */
+/** Tells the subject's teacher, whose screen is open, that a submission has arrived. */
+async function tellTeacher(assignment) {
+  try {   // a failure here must never undo the student's submission
+    const subject = await Subject.findById(assignment.subject).select('teacher').lean();
+    if (subject && subject.teacher) await live.publish(subject.teacher, 'assignment.submitted', { id: String(assignment._id) });
+  } catch (err) { /* the teacher sees it on the next visit */ }
+}
+
 async function submit({ college, profile, user, assignmentId, files, note }) {
   try {
     if (!files.length) throw badRequest('Attach at least one file.', undefined, 'FILE_REQUIRED');
@@ -197,12 +206,15 @@ async function submit({ college, profile, user, assignmentId, files, note }) {
       });
       if (!res.modifiedCount) throw conflict('RESUBMIT_NOT_ALLOWED', 'The submission changed; reload and try again.');
       old.forEach(f => { try { require('fs').unlink(resolveStored('submissions', f.storedName), () => {}); } catch (e) { /* already gone */ } });
+      await tellTeacher(a);
       return AssignmentSubmission.findById(existing._id);
     }
-    return await AssignmentSubmission.create({
+    const created = await AssignmentSubmission.create({
       college: college._id, assignment: a._id, student: profile._id, files: files.map(describe), note: note || '', submittedAt: now, late,
       history: [{ at: now, by: user._id, action: 'submitted', note: `${files.length} file(s)` }]
     });
+    await tellTeacher(a);
+    return created;
   } catch (err) { cleanup(files); throw err; }
 }
 

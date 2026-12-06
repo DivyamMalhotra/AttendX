@@ -45,6 +45,7 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
     const s = await models.ClassSession.create({ college: college._id, subject: subjects[0]._id, section: section._id, teacher: teachers[0]._id, date, slot: TIME_SLOTS[1], status: 'submitted' });
     await models.Attendance.insertMany(profiles.map((p, i) => ({ college: college._id, classSession: s._id, student: p._id, subject: subjects[0]._id, section: section._id, date, status: i === 1 ? 'A' : 'P' })));
   }
+  await models.ClassSession.create({ college: college._id, subject: subjects[0]._id, section: section._id, teacher: teachers[0]._id, date: today, slot: TIME_SLOTS[3], status: 'scheduled' });   // today's class, for the QR test
   const out = await populateCampus({ college, hod, teachers, section, subjects, profiles, academicSession, password: PASSWORD, domain: 'e2e.edu', mustChange: false });
   await models.User.updateMany({ college: college._id }, { $set: { mustChangePassword: false } });
   if (out.notes.length) console.warn(out.notes.join('\n'));

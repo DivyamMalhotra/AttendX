@@ -64,6 +64,8 @@ const config = Object.freeze({
   receiptLogoPath: env.RECEIPT_LOGO_PATH ? path.resolve(env.RECEIPT_LOGO_PATH) : '',
 
   // Public base URL used in e-mailed links (password reset, announcements). Must be https in production.
+  // Local demos only: with no e-mail set up, the forgot-password page shows the reset link itself. Never active in production.
+  showResetLink: !isProd && env.DEV_SHOW_RESET_LINK === 'true',
   appBaseUrl: (env.APP_BASE_URL || `http://localhost:${int(env.PORT, 3000)}`).replace(/\/$/, ''),
   healthToken: env.HEALTH_TOKEN || '',
 

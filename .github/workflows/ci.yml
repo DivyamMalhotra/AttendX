@@ -32,3 +32,11 @@ jobs:
           PW_CHANNEL: ""
       - name: Dependency audit (production)
         run: npm audit --omit=dev --audit-level=high
+      - name: Frontend dependency audit
+        working-directory: frontend
+        run: npm ci && npm audit --audit-level=high
+      - name: React bundle in public/app is current
+        working-directory: frontend
+        run: |
+          npm run build
+          git diff --exit-code --stat -- public/app || (echo "public/app is out of date: run 'npm run build' in frontend and commit" && exit 1)

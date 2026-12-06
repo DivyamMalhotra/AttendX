@@ -17,7 +17,12 @@ const audit = require('./auditService');
  * record, never overwrites a record faculty already entered, and faculty submit/correct the sheet as usual.
  */
 const MAX_BAD_CODES = 5;
-const TOLERANCE_PERIODS = 1;
+/** The code on the teacher's screen changes every 15 seconds. */
+const ROTATE_SECONDS = 15;
+/** A code that has just rotated is still accepted for this long, for a student whose scan was already on its way. */
+const GRACE_MS = 3000;
+/** Largest error (metres) a phone may report for its own position and still be believed. */
+const MAX_TEACHER_ACCURACY = 250;
 
 const EARTH_M = 6371000;
 const rad = d => (d * Math.PI) / 180;
@@ -38,7 +43,7 @@ const safeEq = (a, b) => { const x = Buffer.from(a); const y = Buffer.from(b); r
 
 /* ----------------------------------------------------------------- faculty */
 
-async function start({ actor, perms, college, classSessionId, minutes }) {
+async function start({ actor, perms, college, classSessionId, minutes, lat, lng, accuracy }) {
   const cfg = college.settings.qr;
   if (!cfg.enabled) throw conflict('QR_DISABLED', 'QR attendance is switched off for this college.');
   const session = await lifecycle.loadSession(college, classSessionId);
@@ -51,24 +56,34 @@ async function start({ actor, perms, college, classSessionId, minutes }) {
 
   const now = new Date();
   const geo = cfg.geofence || {};
-  const useGeo = Boolean(geo.enabled && Number.isFinite(geo.lat) && Number.isFinite(geo.lng));
+  const radius = geo.radiusMeters || 50;
+  // The classroom is wherever the teacher's device is when the window opens; students must be within `radius` of it.
+  const teacherPlace = Number.isFinite(lat) && Number.isFinite(lng);
+  if (teacherPlace && Number.isFinite(accuracy) && accuracy > MAX_TEACHER_ACCURACY) {
+    throw badRequest(`Your device location is only accurate to ${Math.round(accuracy)} m. Move near a window, turn on GPS or use a phone, and try again.`, undefined, 'LOCATION_IMPRECISE');
+  }
+  let place = null;
+  if (teacherPlace) place = { lat, lng, radiusMeters: Math.max(radius, Math.ceil(Number.isFinite(accuracy) ? accuracy : 0)), source: 'teacher' }   // a laptop with no GPS only knows its position to ~150 m: the area widens to match, so students inside are not refused;
+  else if (geo.enabled && Number.isFinite(geo.lat) && Number.isFinite(geo.lng)) place = { lat: geo.lat, lng: geo.lng, radiusMeters: radius, source: 'college' };
+  else if (cfg.requireLocation !== false) throw badRequest('Allow location access on this device so students can be checked against your classroom.', undefined, 'LOCATION_REQUIRED');
+  const useGeo = Boolean(place);
   let qr;
   try {
     qr = await QrSession.create({
       college: college._id, classSession: session._id, startedBy: actor._id, secret: crypto.randomBytes(32).toString('hex'),
-      periodSeconds: cfg.rotateSeconds, opensAt: now, expiresAt: new Date(now.getTime() + (minutes || cfg.sessionMinutes) * 60000),
-      geofence: useGeo ? { enabled: true, lat: geo.lat, lng: geo.lng, radiusMeters: geo.radiusMeters } : { enabled: false }
+      periodSeconds: ROTATE_SECONDS, opensAt: now, expiresAt: new Date(now.getTime() + (minutes || cfg.sessionMinutes) * 60000),
+      geofence: useGeo ? { enabled: true, lat: place.lat, lng: place.lng, radiusMeters: place.radiusMeters, source: place.source } : { enabled: false }
     });
   } catch (err) {
     if (!isDuplicateKey(err)) throw err;
     return describeOpen(await QrSession.findOne({ classSession: session._id, status: 'open' }));
   }
   if (session.status === S.SCHEDULED || session.status === S.UNMARKED) await ClassSession.updateOne({ _id: session._id, status: { $in: [S.SCHEDULED, S.UNMARKED] } }, { $set: { status: S.OPEN } });
-  await audit.record({ actor, collegeId: college._id, action: 'qr.started', entityType: 'ClassSession', entityId: session._id, meta: { geofence: useGeo, minutes: Math.round((qr.expiresAt - now) / 60000) } });
+  await audit.record({ actor, collegeId: college._id, action: 'qr.started', entityType: 'ClassSession', entityId: session._id, meta: { geofence: useGeo, locationSource: place && place.source, minutes: Math.round((qr.expiresAt - now) / 60000) } });
   return describeOpen(qr);
 }
 
-const describeOpen = qr => ({ id: String(qr._id), classSessionId: String(qr.classSession), status: qr.status, expiresAt: qr.expiresAt, periodSeconds: qr.periodSeconds, geofence: qr.geofence.enabled, accepted: qr.accepted });
+const describeOpen = qr => ({ id: String(qr._id), classSessionId: String(qr.classSession), status: qr.status, expiresAt: qr.expiresAt, periodSeconds: qr.periodSeconds, geofence: qr.geofence.enabled, radiusMeters: qr.geofence.enabled ? qr.geofence.radiusMeters : null, accepted: qr.accepted });
 
 async function openWindow(college, classSessionId) {
   const qr = await QrSession.findOne({ college: college._id, classSession: classSessionId, status: 'open' }).select('+secret');
@@ -87,7 +102,7 @@ async function current({ actor, perms, college, classSessionId }) {
   const payload = `attendx:qr:${qr._id}:${code}`;
   return {
     id: String(qr._id), code, payload, qr: await QRCode.toDataURL(payload, { margin: 1, width: 320, errorCorrectionLevel: 'M' }),
-    rotatesInMs: (period + 1) * qr.periodSeconds * 1000 - Date.now(), expiresAt: qr.expiresAt, accepted: qr.accepted, geofence: qr.geofence.enabled
+    periodSeconds: qr.periodSeconds, rotatesInMs: (period + 1) * qr.periodSeconds * 1000 - Date.now(), expiresAt: qr.expiresAt, accepted: qr.accepted, geofence: qr.geofence.enabled, radiusMeters: qr.geofence.radiusMeters
   };
 }
 
@@ -98,7 +113,7 @@ async function scans({ actor, perms, college, classSessionId }) {
   if (!qr) return { window: null, accepted: [], rejected: 0 };
   const rows = await QrScan.find({ qrSession: qr._id }).populate({ path: 'student', select: 'rollNo user', populate: { path: 'user', select: 'name' } }).sort({ at: 1 }).lean();
   return {
-    window: { id: String(qr._id), status: qr.status, expiresAt: qr.expiresAt, geofence: qr.geofence.enabled },
+    window: { id: String(qr._id), status: qr.status, expiresAt: qr.expiresAt, geofence: qr.geofence.enabled, radiusMeters: qr.geofence.radiusMeters },
     accepted: rows.filter(r => r.outcome === 'accepted').map(r => ({ studentId: String(r.student._id), rollNo: r.student.rollNo, name: r.student.user && r.student.user.name, at: r.at, distanceMeters: r.distanceMeters })),
     rejected: rows.filter(r => r.outcome === 'rejected').length
   };
@@ -137,8 +152,9 @@ async function scan({ college, profile, sessionId, code, lat, lng, accuracy, ip 
   if (await QrScan.exists({ qrSession: qr._id, student: profile._id, outcome: 'accepted' })) return { alreadyMarked: true, status: 'P' };
 
   const period = periodNow(qr);
-  const valid = [];
-  for (let p = period; p >= period - TOLERANCE_PERIODS; p -= 1) valid.push(codeFor(qr.secret, String(qr._id), p));
+  const valid = [codeFor(qr.secret, String(qr._id), period)];
+  const sinceRotation = Date.now() - period * qr.periodSeconds * 1000;
+  if (sinceRotation < GRACE_MS) valid.push(codeFor(qr.secret, String(qr._id), period - 1));
   const given = String(code || '').replace(/\D/g, '');
   if (!valid.some(v => safeEq(v, given.padStart(6, '0')))) {
     await reject(qr, profile, 'bad_code', { ip });
@@ -151,7 +167,7 @@ async function scan({ college, profile, sessionId, code, lat, lng, accuracy, ip 
       await reject(qr, profile, 'no_location', { ip });
       throw badRequest('Allow location access so the classroom can be verified.', undefined, 'LOCATION_REQUIRED');
     }
-    if (Number.isFinite(accuracy) && accuracy > qr.geofence.radiusMeters * 2) {
+    if (Number.isFinite(accuracy) && accuracy > qr.geofence.radiusMeters * 1.5) {
       await reject(qr, profile, 'imprecise_location', { lat: round4(lat), lng: round4(lng), accuracy, ip });
       throw badRequest('Your location is too imprecise to verify. Move closer to a window or ask your teacher.', undefined, 'LOCATION_IMPRECISE');
     }
@@ -192,8 +208,8 @@ async function openForStudent({ college, profile }) {
   const by = new Map(sessions.map(s => [String(s._id), s]));
   return windows.map(w => {
     const c = by.get(String(w.classSession));
-    return { id: String(w._id), subject: c.subject && c.subject.name, slot: c.slot, startTime: c.startTime, endTime: c.endTime, geofence: w.geofence.enabled, expiresAt: w.expiresAt, marked: marked.has(String(w._id)) };
+    return { id: String(w._id), subject: c.subject && c.subject.name, slot: c.slot, startTime: c.startTime, endTime: c.endTime, geofence: w.geofence.enabled, radiusMeters: w.geofence.enabled ? w.geofence.radiusMeters : null, expiresAt: w.expiresAt, marked: marked.has(String(w._id)) };
   });
 }
 
-module.exports = { start, current, scans, close, scan, openForStudent, distanceMeters, codeFor, periodNow };
+module.exports = { ROTATE_SECONDS, GRACE_MS, start, current, scans, close, scan, openForStudent, distanceMeters, codeFor, periodNow };

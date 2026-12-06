@@ -45,13 +45,14 @@ const settingsSchema = new mongoose.Schema({
 
   qr: {
     enabled: { type: Boolean, default: true },
-    rotateSeconds: { type: Number, default: 30, min: 10, max: 300 },
+    rotateSeconds: { type: Number, default: 15, min: 10, max: 300 },
+    requireLocation: { type: Boolean, default: true },
     sessionMinutes: { type: Number, default: 15, min: 1, max: 180 },
     geofence: {
       enabled: { type: Boolean, default: false },
       lat: { type: Number, default: null, min: -90, max: 90 },
       lng: { type: Number, default: null, min: -180, max: 180 },
-      radiusMeters: { type: Number, default: 200, min: 20, max: 5000 }
+      radiusMeters: { type: Number, default: 50, min: 20, max: 5000 }
     }
   },
 

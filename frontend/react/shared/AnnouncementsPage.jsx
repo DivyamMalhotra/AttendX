@@ -8,15 +8,15 @@ import { formatDateTime } from '../../public/js/utils/format.js';
 const TONE = { urgent: 'red', high: 'amber', normal: 'blue', low: 'gray' };
 
 /** What the college has addressed to the signed-in person. */
-function Announcements({ data: items, refresh }) {
+function Announcements({ data: items, refresh, ctx }) {
   const unread = items.filter(a => !a.read).length;
 
-  // Opening the page counts as reading what is on screen, after a short pause.
+  // Opening the page counts as reading what is on screen: the server is told at once and the menu badge clears.
+  // The "New" marks stay on the cards you are looking at, so you can still see what was new.
   useEffect(() => {
-    const timer = setTimeout(() => items.filter(a => !a.read).forEach(a => noticeApi.read(a.id).catch(() => {})), 6000);
-    const leave = () => clearTimeout(timer);
-    window.addEventListener('hashchange', leave);
-    return () => { leave(); window.removeEventListener('hashchange', leave); };
+    const fresh = items.filter(a => !a.read);
+    if (!fresh.length) { ctx.shell?.setBadge('announcements', 0); return; }
+    Promise.all(fresh.map(a => noticeApi.read(a.id).catch(() => {}))).then(() => ctx.shell?.setBadge('announcements', 0));
   }, [items]);
 
   return (

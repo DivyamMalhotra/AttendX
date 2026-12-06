@@ -70,8 +70,10 @@ exports.changePassword = asyncHandler(async (req, res) => {
 
 /** Always answers the same way, so it cannot be used to find out which addresses are registered. */
 exports.forgotPassword = asyncHandler(async (req, res) => {
-  await passwordReset.request({ ...req.body, ip: req.ip });
-  res.status(202).json({ data: { message: 'If that account exists, a reset link has been sent to its e-mail address.' } });
+  const devLink = await passwordReset.request({ ...req.body, ip: req.ip });
+  const data = { message: 'If that account exists, a reset link has been sent to its e-mail address.' };
+  if (devLink) data.devResetUrl = devLink;   // only when DEV_SHOW_RESET_LINK=true outside production
+  res.status(202).json({ data });
 });
 
 exports.resetPassword = asyncHandler(async (req, res) => {

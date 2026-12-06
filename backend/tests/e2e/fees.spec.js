@@ -35,7 +35,7 @@ test('the Administrator has no fee navigation, fee figures or fee exports', asyn
   await page.keyboard.press('Escape');
   // an old fee bookmark does not open the page for the Administrator: it lands on their own start page
   await page.goto('/admin.html#fee-structures');
-  await expect(page).toHaveURL(/#settings$/);
+  await expect(page).toHaveURL(/#sections$/);
 });
 
 test('administration staff with fee permissions see Fees: Overview, Structures, Assign, Transactions, Reports', async ({ page }) => {

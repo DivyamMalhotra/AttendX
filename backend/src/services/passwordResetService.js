@@ -20,10 +20,10 @@ const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 async function request({ collegeCode, email, ip }) {
   const college = await College.findOne({ code: String(collegeCode).trim().toUpperCase(), active: true });
   const user = college ? await User.findOne({ college: college._id, email: String(email).trim().toLowerCase(), active: true }) : null;
-  if (!user) return;
+  if (!user) return null;
 
   const recent = await PasswordResetToken.countDocuments({ user: user._id, createdAt: { $gt: new Date(Date.now() - 3600 * 1000) } });
-  if (recent >= MAX_REQUESTS_PER_HOUR) return;   // silently throttled per account
+  if (recent >= MAX_REQUESTS_PER_HOUR) return null;   // silently throttled per account
 
   await PasswordResetToken.updateMany({ user: user._id, usedAt: null }, { $set: { usedAt: new Date() } }); // older links die
   const token = crypto.randomBytes(32).toString('base64url');
@@ -37,6 +37,7 @@ async function request({ collegeCode, email, ip }) {
     message: renderPasswordReset({ user, resetUrl, minutes: TOKEN_MINUTES })
   });
   await audit.record({ actor: user, collegeId: college._id, action: 'auth.password_reset_requested', entityType: 'User', entityId: user._id, ip });
+  return config.showResetLink ? resetUrl : null;
 }
 
 /** Completes a reset: the token must exist, be unexpired and unused. Use is a single atomic claim. */

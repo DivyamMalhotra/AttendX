@@ -34,7 +34,7 @@ export const timetableApi = {
 };
 
 export const qrApi = {
-  start: (id, minutes) => api.post(`/api/faculty/sessions/${id}/qr`, minutes ? { minutes } : {}),
+  start: (id, where = {}) => api.post(`/api/faculty/sessions/${id}/qr`, where),
   current: id => api.get(`/api/faculty/sessions/${id}/qr`),
   scans: id => api.get(`/api/faculty/sessions/${id}/qr/scans`),
   close: id => api.post(`/api/faculty/sessions/${id}/qr/close`),

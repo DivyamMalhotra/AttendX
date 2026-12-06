@@ -118,7 +118,7 @@ test('the Administrator sees the Admin workspace (Settings, Jobs & backups, Audi
   const tabs = (await page.locator('.ws-tab').allTextContents()).map(t => t.trim());
   expect(tabs.slice(0, 2)).toEqual(['Settings', 'System']);
   expect(tabs).not.toContain('Attendance');   // no HOD-style workspaces in the Administrator console
-  await expect(page.locator('#mainContent h1').first()).toHaveText('Settings');   // lands on Settings
+  await expect(page.locator('#mainContent h1').first()).toHaveText('Sections');   // lands on the College workspace
   await page.locator('.ws-tab', { hasText: 'System' }).click();
   await expect(page.locator('.sub-link').first()).toBeVisible();
   expect((await page.locator('.sub-link').allTextContents()).map(t => t.trim())).toEqual(expect.arrayContaining(['Jobs & backups', 'Audit Logs']));
@@ -173,4 +173,35 @@ test('the HOD cannot open the Administrator console', async ({ page }) => {
   await page.waitForURL('**/hod.html**');
   await page.goto('/admin.html');
   await page.waitForURL('**/hod.html**');
+});
+
+test('QR attendance: the code and the teacher location decide who can mark attendance', async ({ browser }) => {
+  const as = async (email, geolocation) => {
+    const page = await (await browser.newContext({ geolocation, permissions: ['geolocation'] })).newPage();
+    await login(page, email);
+    await page.waitForURL(/(student|teacher)\.html/);
+    return page;
+  };
+  const classroom = { latitude: 30.7333, longitude: 76.7794, accuracy: 10 };
+  const teacher = await as('t1@e2e.edu', classroom);
+  await teacher.goto('/teacher.html#today');
+  await teacher.getByRole('button', { name: /QR \/ code/ }).first().click();
+  await expect(teacher.locator('#qrCode')).toHaveText(/^\d{6}$/, { timeout: 10000 });
+  await expect(teacher.locator('#qrPlace')).toContainText('50 m');
+  await expect(teacher.locator('#qrTimer')).toContainText(/New code in \d+ s/);
+
+  const submitCode = async (student) => {
+    const real = await teacher.locator('#qrCode').innerText();
+    await student.goto('/student.html#qr');
+    await student.fill('input[name=code]', real);
+    await student.getByRole('button', { name: 'Submit code' }).click();
+  };
+  const faraway = await as('s2@e2e.edu', { latitude: 30.7433, longitude: 76.7794, accuracy: 10 });   // about 1.1 km away
+  await submitCode(faraway);
+  await expect(faraway.locator('.toast, [role=status], [role=alert]').filter({ hasText: /classroom/i }).first()).toBeVisible({ timeout: 8000 });
+
+  const nearby = await as('s1@e2e.edu', { latitude: 30.7336, longitude: 76.7794, accuracy: 12 });
+  await submitCode(nearby);
+  await expect(nearby.locator('.toast, [role=status], [role=alert]').filter({ hasText: /Attendance marked/i }).first()).toBeVisible({ timeout: 8000 });
+  await expect(teacher.locator('#qrCount')).toContainText('1 student marked', { timeout: 10000 });
 });

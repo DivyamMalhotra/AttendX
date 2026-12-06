@@ -5,15 +5,15 @@
 .badge-green{ background:var(--ok-bg); color:var(--ok); }
 .badge-red{ background:var(--bad-bg); color:var(--bad); }
 .badge-amber{ background:var(--warn-bg); color:var(--warn); }
-.badge-gray{ background:#EEECE4; color:var(--stone); }
+.badge-gray{ background:#EBEEF3; color:var(--stone); }
 .badge-btn{ cursor:pointer; }
 
 /* Attendance bars: thin, with the required threshold marked */
 .progress-wrap{ display:flex; align-items:center; gap:10px; min-width:0; max-width:100%; }
-.progress-track{ position:relative; width:120px; height:5px; border-radius:3px; background:#E9E7DD; flex-shrink:0; }
+.progress-track{ position:relative; width:120px; height:5px; border-radius:3px; background:#E6E9EF; flex-shrink:0; }
 .progress-track.wide{ flex:1 1 auto; width:auto; min-width:60px; height:6px; }
 .progress-fill{ height:100%; border-radius:3px; transition:width .5s cubic-bezier(.2,.7,.2,1); }
-.progress-fill.green{ background:var(--forest); } .progress-fill.red{ background:var(--bad); }
+.progress-fill.green{ background:var(--brand); } .progress-fill.red{ background:var(--bad); }
 .progress-fill.blue{ background:var(--info); } .progress-fill.amber{ background:#B98A2E; }
 .progress-pct{ font-size:var(--fs-sm); color:var(--ink-2); font-variant-numeric:tabular-nums; min-width:42px; text-align:right; font-weight:var(--fw-semibold); }
 .progress-track .mark{ position:absolute; top:-3px; bottom:-3px; width:1.5px; background:var(--ink); opacity:.4; }

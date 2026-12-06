@@ -21,7 +21,8 @@ const qrSessionSchema = new mongoose.Schema({
     enabled: { type: Boolean, default: false },
     lat: { type: Number, default: null },
     lng: { type: Number, default: null },
-    radiusMeters: { type: Number, default: 200 }
+    radiusMeters: { type: Number, default: 50 },
+    source: { type: String, enum: ['teacher', 'college'], default: 'college' }
   },
   accepted: { type: Number, default: 0 }
 }, { timestamps: true });

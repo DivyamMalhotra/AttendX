@@ -51,7 +51,7 @@ function Thread({ first, ctx, params, side, back }) {
           {ticket.messages.map((m, i) => (
             <div key={i} style={{ marginBottom: 14, display: 'flex', flexDirection: 'column', alignItems: (m.from === 'student') === mine ? 'flex-end' : 'flex-start' }}>
               <div className="small muted">{m.from === 'student' ? (mine ? 'You' : m.author) : `${m.author} (staff)`} · {formatDateTime(m.at)}</div>
-              <div style={{ background: (m.from === 'student') === mine ? 'var(--sage-2)' : 'var(--surface-2, #f4f4f0)', padding: '8px 12px', borderRadius: 10, maxWidth: 560, whiteSpace: 'pre-wrap' }}>{m.body}</div>
+              <div style={{ background: (m.from === 'student') === mine ? 'var(--tint-2)' : 'var(--surface-2, #f4f4f0)', padding: '8px 12px', borderRadius: 10, maxWidth: 560, whiteSpace: 'pre-wrap' }}>{m.body}</div>
             </div>
           ))}
         </div>

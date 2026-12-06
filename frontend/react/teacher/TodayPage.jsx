@@ -84,6 +84,11 @@ function Today({ data, ctx, refresh }) {
   return (
     <>
       <PageHeader title="Today" subtitle={formatDateLong()} />
+      <section className="overview three" aria-label="Today at a glance">
+        <div className="fig"><span className="fig-label">Classes today</span><span className="fig-value">{classes.length}</span><span className="fig-hint">{classes.filter(c => c.status === 'cancelled').length} cancelled</span></div>
+        <div className="fig"><span className="fig-label">Attendance taken</span><span className="fig-value">{classes.filter(c => c.status === 'submitted').length}</span><span className="fig-hint">of {classes.filter(c => c.status !== 'cancelled').length} held today</span></div>
+        <div className={`fig ${unmarked.length ? 'bad' : ''}`}><span className="fig-label">Past, not marked</span><span className="fig-value">{unmarked.length}</span><span className="fig-hint">{unmarked.length ? 'Mark or explain them' : 'All caught up'}</span></div>
+      </section>
       {unmarked.length > 0 && (
         <div className="notice notice-warning" role="status">
           <div>

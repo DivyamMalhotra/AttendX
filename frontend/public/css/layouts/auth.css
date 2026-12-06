@@ -1,13 +1,64 @@
 /* Sign-in: the same ivory canvas as the app, a single white sheet, and the wordmark set in the display serif. */
-.login-wrap{ min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--canvas); padding:24px; }
-.login-card{ width:100%; max-width:410px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-lg); padding:36px 34px 28px; box-shadow:0 18px 50px rgba(32,40,32,.07); }
+.login-wrap{ min-height:100vh; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); background:var(--surface); }
+.login-card{ align-self:center; justify-self:center; }
+.login-card{ width:100%; max-width:410px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-lg); padding:36px 34px 28px; box-shadow:none; border:none; padding:0; margin:24px; }
 .login-brand{ display:flex; align-items:center; gap:10px; justify-content:flex-start; margin-bottom:6px; }
 .login-brand .brand-mark{ width:30px; height:30px; border-radius:8px; }
-.login-brand span.name{ font-family:var(--font-display); font-size:26px; font-weight:600; letter-spacing:-.02em; color:var(--ink); }
+.login-brand span.name{ font-family:var(--font-display); font-size:24px; font-weight:750; letter-spacing:-.02em; color:var(--ink); }
 .login-sub{ color:var(--stone); font-size:var(--fs-base); margin-bottom:26px; }
 .login-error{ background:var(--bad-bg); border-left:3px solid var(--bad); color:#5E211A; font-size:var(--fs-sm); padding:10px 12px; border-radius:8px; margin-bottom:16px; display:none; }
 .login-error.show{ display:block; }
 .login-footnote{ margin-top:18px; font-size:var(--fs-sm); color:var(--stone-2); }
-@media (max-width:480px){ .login-card{ padding:28px 22px 22px; border:none; box-shadow:none; background:transparent; } .login-wrap{ align-items:flex-start; padding-top:48px; } }
 
 .install-login{ margin-top:14px; }
+
+/* ---------- brand panel: dark navy-black, the logo tiles animate in, then float slowly ---------- */
+.auth-art{ background:#0B1220; color:#E8EDF7; display:flex; align-items:center; justify-content:center; padding:48px; position:relative; overflow:hidden; }
+.auth-art::before{ content:""; position:absolute; inset:0; background-image:linear-gradient(rgba(148,163,184,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px); background-size:44px 44px; mask-image:radial-gradient(circle at 50% 45%, #000 20%, transparent 75%); }
+.art-inner{ position:relative; max-width:420px; }
+.big-logo{ position:relative; width:132px; height:132px; margin-bottom:28px; animation:float 6s ease-in-out 1.6s infinite; }
+.big-logo .tile{ position:absolute; width:60px; height:60px; border-radius:14px; opacity:0; transform:scale(.6) translateY(14px); animation:tile-in .7s cubic-bezier(.2,.8,.2,1) forwards; }
+.big-logo .t1{ left:0; top:0; background:#3B82F6; animation-delay:.1s; }
+.big-logo .t2{ right:0; top:0; background:#1D4ED8; animation-delay:.3s; }
+.big-logo .t3{ left:0; bottom:0; background:#93B4F8; animation-delay:.5s; }
+.big-logo .t4{ right:0; bottom:0; background:#E8EDF7; animation-delay:.7s; }
+.art-name{ font-family:var(--font-display); font-size:40px; font-weight:750; letter-spacing:-.035em; line-height:1; margin-bottom:12px; opacity:0; animation:fade-up .7s ease .9s forwards; }
+.art-line{ margin:0 0 28px; font-size:var(--fs-md); line-height:1.5; color:#A9B4C7; opacity:0; animation:fade-up .7s ease 1.05s forwards; }
+.art-points{ list-style:none; margin:0; padding:0; display:grid; gap:12px; font-size:var(--fs-base); color:#CBD5E5; }
+.art-points li{ display:flex; align-items:center; gap:12px; opacity:0; animation:fade-up .6s ease forwards; }
+.art-points li::before{ content:""; width:7px; height:7px; border-radius:2px; background:#3B82F6; flex-shrink:0; }
+.art-points li:nth-child(1){ animation-delay:1.2s; } .art-points li:nth-child(2){ animation-delay:1.35s; } .art-points li:nth-child(3){ animation-delay:1.5s; }
+@keyframes tile-in{ to{ opacity:1; transform:none; } }
+@keyframes fade-up{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+@keyframes float{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-8px); } }
+@media (max-width:900px){
+  .login-wrap{ grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+  .auth-art{ padding:28px 24px; justify-content:flex-start; }
+  .art-inner{ display:flex; align-items:center; gap:16px; max-width:none; }
+  .big-logo{ width:56px; height:56px; margin:0; } .big-logo .tile{ width:26px; height:26px; border-radius:7px; }
+  .art-name{ font-size:26px; margin:0; } .art-line, .art-points{ display:none; }
+  .login-card{ width:auto; justify-self:stretch; max-width:none; margin:24px 20px 32px; align-self:start; }
+}
+@media (prefers-reduced-motion: reduce){ .big-logo .tile, .art-name, .art-line, .art-points li{ opacity:1; transform:none; } }
+
+/* ---------- one continuous surface: navy fades through blue into white, with no dividing line ---------- */
+.login-wrap{ background:linear-gradient(100deg, #0B1220 0%, #0F1D3D 28%, #1B3F94 46%, #8FAEE9 62%, #E3ECFC 78%, #FFFFFF 92%); }
+.auth-art{ background:transparent; }
+.auth-art::before{ mask-image:radial-gradient(ellipse at 30% 50%, #000 15%, transparent 70%); }
+@media (max-width:900px){
+  .login-wrap{ background:linear-gradient(180deg, #0B1220 0%, #12306F 14%, #BCD0F5 26%, #FFFFFF 40%); }
+}
+.login-wrap{ background:linear-gradient(100deg, #0B1220 0%, #0F1D3D 22%, #1B3F94 38%, #8FAEE9 50%, #E3ECFC 60%, #FFFFFF 70%); }
+.login-card{ background:transparent; padding:8px; }
+@media (max-width:900px){
+  .login-wrap{ background:linear-gradient(180deg, #0B1220 0, #12306F 80px, #BCD0F5 150px, #FFFFFF 210px); }
+  .login-card{ margin-top:72px; }
+}
+
+/* ---------- final: blue stays dominant, the form sits on a white card instead of the page fading to white ---------- */
+.login-wrap{ background:linear-gradient(115deg, #0D1322 0%, #131F3C 40%, #24427F 80%, #3A5BA0 100%); }
+.login-card{ background:var(--surface); padding:36px 34px 28px; margin:24px; border-radius:16px; box-shadow:0 24px 60px rgba(4,10,30,.35); max-width:420px; }
+@media (max-width:900px){
+  .login-wrap{ background:linear-gradient(180deg, #0D1322 0%, #131F3C 40%, #24427F 100%); }
+  .login-card{ margin:8px 16px 32px; padding:26px 22px 22px; max-width:none; }
+}

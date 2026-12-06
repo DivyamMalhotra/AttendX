@@ -10,6 +10,7 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [link, setLink] = useState('');
 
   useEffect(() => { if (!code) location.replace('index.html'); }, [code]);
 
@@ -19,7 +20,8 @@ export default function ForgotPasswordPage() {
     if (!email.trim()) return setError('Enter your email address.');
     setBusy(true);
     try {
-      await api.post('/api/auth/forgot-password', { collegeCode: code, email: email.trim() });
+      const res = await api.post('/api/auth/forgot-password', { collegeCode: code, email: email.trim() });
+      setLink(res?.devResetUrl || '');
       setSent(true);   // same answer whether or not the address is registered
     } catch (err) {
       setError(err.status === 429 ? 'Too many requests. Please try again later.' : err.message);
@@ -32,6 +34,7 @@ export default function ForgotPasswordPage() {
       {sent ? (
         <div className="notice notice-success" id="msgDone" role="status">
           <div>If that account exists, a reset link has been sent to its email address. The link works for 30 minutes.</div>
+          {link && <div className="mt-12"><b>E-mail is not set up on this server.</b> Use this link to choose a new password: <a className="btn-link" id="devResetLink" href={link}>Set a new password</a></div>}
         </div>
       ) : (
         <form id="forgotForm" noValidate onSubmit={submit}>

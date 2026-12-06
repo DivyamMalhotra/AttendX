@@ -3,8 +3,8 @@
 .fee-amounts{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin:var(--sp-5) 0; }
 .fee-amount{ background:var(--surface); padding:14px 18px; min-width:0; }
 .fee-amount .lbl{ font-size:var(--fs-sm); color:var(--stone); margin-bottom:4px; }
-.fee-amount .val{ font-family:var(--font-display); font-size:26px; font-weight:500; letter-spacing:-.01em; font-variant-numeric:lining-nums tabular-nums; overflow-wrap:anywhere; }
-.fee-amount.due .val{ color:var(--bad); } .fee-amount.paid .val{ color:var(--ok); }
+.fee-amount .val{ font-family:var(--font-display); font-size:26px; font-weight:650; letter-spacing:-.01em; font-variant-numeric:lining-nums tabular-nums; overflow-wrap:anywhere; }
+.fee-amount.due .val{ color:var(--ink); } .fee-amount.paid .val{ color:var(--ok); }
 .pay-summary{ border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; margin-bottom:16px; }
 .pay-summary .row{ display:flex; justify-content:space-between; padding:10px 14px; font-size:var(--fs-base); border-bottom:1px solid var(--line); gap:12px; }
 .pay-summary .row:last-child{ border-bottom:none; background:var(--surface-2); font-weight:var(--fw-semibold); }

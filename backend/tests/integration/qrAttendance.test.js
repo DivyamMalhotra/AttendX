@@ -18,9 +18,11 @@ async function newClass() {
     slot: TIME_SLOTS[slotNo % TIME_SLOTS.length] + (slotNo >= TIME_SLOTS.length ? ` #${slotNo}` : ''), source: 'adhoc'
   });
 }
-const start = (agent, cls, body = {}) => agent.post(`/api/faculty/sessions/${id(cls)}/qr`, body);
+const HERE = { lat: CAMPUS.lat, lng: CAMPUS.lng, accuracy: 10 };
+const start = (agent, cls, body = HERE) => agent.post(`/api/faculty/sessions/${id(cls)}/qr`, body);
 const code = async (agent, cls) => (await agent.get(`/api/faculty/sessions/${id(cls)}/qr`)).body.data;
-const scan = (agent, windowId, c, extra = {}) => agent.post('/api/student/qr-attendance', { sessionId: windowId, code: c, ...extra });
+const NEAR = { lat: CAMPUS.lat + 0.0003, lng: CAMPUS.lng, accuracy: 12 };
+const scan = (agent, windowId, c, extra = NEAR) => agent.post('/api/student/qr-attendance', { sessionId: windowId, code: c, ...extra });
 const wrongCode = real => String((Number(real) + 1) % 1_000_000).padStart(6, '0');
 
 before(async () => {
@@ -46,7 +48,8 @@ test('only the teacher of the class (or an administrator) can open a QR window; 
   assert.equal((await start(students[0], cls)).status, 403);
   const a = await start(t1, cls);
   assert.equal(a.status, 201);
-  assert.equal(a.body.data.geofence, false);
+  assert.equal(a.body.data.geofence, true, "the teacher's device position becomes the classroom");
+  assert.equal(a.body.data.radiusMeters, 50);
   const b = await start(t1, cls);
   assert.equal(b.body.data.id, a.body.data.id, 'a second start returns the same window');
   assert.equal(await M.QrSession.countDocuments({ classSession: cls._id, status: 'open' }), 1);
@@ -57,7 +60,7 @@ test('only the teacher of the class (or an administrator) can open a QR window; 
   assert.match(shown.code, /^\d{6}$/);
   assert.equal(shown.payload, `attendx:qr:${shown.id}:${shown.code}`);
   assert.match(shown.qr, /^data:image\/png;base64,/);
-  assert.ok(shown.rotatesInMs > 0 && shown.rotatesInMs <= 30_000);
+  assert.ok(shown.rotatesInMs > 0 && shown.rotatesInMs <= 15_000 && shown.periodSeconds === 15);
   assert.ok(!JSON.stringify(shown).includes((await M.QrSession.findById(shown.id).select('+secret')).secret), 'the signing secret is never sent');
   assert.equal((await hod.get(`/api/faculty/sessions/${id(cls)}/qr`)).status, 200);
 });
@@ -92,15 +95,21 @@ test('a correct code marks the student present once; a wrong code is refused and
   assert.equal((await t2.get(`/api/faculty/sessions/${id(cls)}/qr/scans`)).status, 403);
 });
 
-test('codes rotate: the previous one still works for a grace period, older ones do not', async () => {
+test('codes rotate every 15 seconds: only the current one works, the previous one only for a 3 second grace', async () => {
   const cls = await newClass();
   const w = (await start(t1, cls)).body.data;
+  assert.equal(w.periodSeconds, 15);
   const qr = await M.QrSession.findById(w.id).select('+secret');
   const now = qrService.periodNow(qr);
   const old = qrService.codeFor(qr.secret, w.id, now - 2);
   const prev = qrService.codeFor(qr.secret, w.id, now - 1);
   assert.equal((await scan(students[0], w.id, old)).body.error.code, 'BAD_CODE');
-  assert.equal((await scan(students[0], w.id, prev)).status, 200);
+  const sinceRotation = Date.now() - now * 15_000;
+  const res = await scan(students[0], w.id, prev);
+  if (sinceRotation < qrService.GRACE_MS - 500) assert.equal(res.status, 200);
+  else if (sinceRotation > qrService.GRACE_MS + 500) assert.equal(res.body.error.code, 'BAD_CODE');
+  const cur = (await code(t1, cls)).code;
+  assert.equal((await scan(students[1], w.id, cur)).status, 200);
 });
 
 test('students from another class cannot use a window; windows can be closed and expire', async () => {
@@ -151,14 +160,17 @@ test('faculty stay in charge: a scan never overwrites their record, and their su
   assert.equal((await M.ClassSession.findById(cls._id)).status, 'submitted');
 });
 
-test('with the geofence on, the position is checked on the server; the rule is frozen per window', async () => {
-  assert.equal((await hod.patch('/api/admin/settings', { qr: { geofence: { enabled: true, lat: CAMPUS.lat, lng: CAMPUS.lng, radiusMeters: 100 } } })).status, 200);
+test('the teacher device and the student device are compared on the server; proxies from outside are refused', async () => {
   const cls = await newClass();
+  assert.equal((await t1.post(`/api/faculty/sessions/${id(cls)}/qr`, {})).body.error.code, 'LOCATION_REQUIRED', 'a window cannot open without the teacher position');
+  assert.equal((await t1.post(`/api/faculty/sessions/${id(cls)}/qr`, { ...HERE, accuracy: 900 })).body.error.code, 'LOCATION_IMPRECISE');
   const w = (await start(t1, cls)).body.data;
   assert.equal(w.geofence, true);
+  const stored = await M.QrSession.findById(w.id);
+  assert.deepEqual([stored.geofence.lat, stored.geofence.lng, stored.geofence.source], [CAMPUS.lat, CAMPUS.lng, 'teacher']);
   const real = (await code(t1, cls)).code;
 
-  const none = await scan(students[0], w.id, real);
+  const none = await scan(students[0], w.id, real, {});
   assert.equal(none.body.error.code, 'LOCATION_REQUIRED');
   const far = await scan(students[0], w.id, real, { lat: CAMPUS.lat + 0.01, lng: CAMPUS.lng, accuracy: 20 });
   assert.equal(far.status, 403);
@@ -169,17 +181,21 @@ test('with the geofence on, the position is checked on the server; the rule is f
 
   const near = await scan(students[0], w.id, real, { lat: CAMPUS.lat + 0.0004, lng: CAMPUS.lng, accuracy: 15 });
   assert.equal(near.status, 200, JSON.stringify(near.body));
-  const stored = await M.QrScan.findOne({ qrSession: w.id, outcome: 'accepted' });
-  assert.ok(stored.distanceMeters > 30 && stored.distanceMeters < 60);
-  assert.equal(stored.lat, 30.7337, 'coordinates are stored rounded to about 10 m');
+  const row = await M.QrScan.findOne({ qrSession: w.id, outcome: 'accepted' });
+  assert.ok(row.distanceMeters > 30 && row.distanceMeters < 60);
+  assert.equal(row.lat, 30.7337, 'coordinates are stored rounded to about 10 m');
   assert.equal(await M.QrScan.countDocuments({ qrSession: w.id, outcome: 'rejected' }), 3);
-
-  // switching the geofence off does not loosen a window that is already open
-  await hod.patch('/api/admin/settings', { qr: { geofence: { enabled: false } } });
-  assert.equal((await scan(students[1], w.id, real)).body.error.code, 'LOCATION_REQUIRED');
-  const fresh = (await start(t1, await newClass())).body.data;
-  assert.equal(fresh.geofence, false, 'new windows follow the new setting');
   assert.ok(await M.QrScan.collection.indexes().then(ix => ix.some(i => i.expireAfterSeconds === 30 * 24 * 3600)), 'location rows expire after 30 days');
+});
+
+test('a college can allow windows without a teacher position; a college-wide campus position is the fallback', async () => {
+  await hod.patch('/api/admin/settings', { qr: { requireLocation: false } });
+  const open = (await start(t1, await newClass(), {})).body.data;
+  assert.equal(open.geofence, false);
+  await hod.patch('/api/admin/settings', { qr: { requireLocation: true, geofence: { enabled: true, lat: CAMPUS.lat, lng: CAMPUS.lng, radiusMeters: 150 } } });
+  const campus = (await start(t1, await newClass(), {})).body.data;
+  assert.deepEqual([campus.geofence, campus.radiusMeters], [true, 150]);
+  await hod.patch('/api/admin/settings', { qr: { geofence: { enabled: false, radiusMeters: 50 } } });
 });
 
 test('QR attendance can be switched off per college', async () => {
@@ -200,4 +216,17 @@ test('students can list the windows open for their own class (to type the code w
   await scan(students[0], w.id, (await code(t1, cls)).code);
   assert.equal((await students[0].get('/api/student/qr-attendance/open')).body.data.find(o => o.id === w.id).marked, true);
   assert.equal((await t1.get('/api/student/qr-attendance/open')).status, 403);
+});
+
+test('concurrency: many simultaneous scans by one student create exactly one attendance record and one count', async () => {
+  const cls = await newClass();
+  const w = (await start(t1, cls)).body.data;
+  const real = (await code(t1, cls)).code;
+  const results = await Promise.all(Array.from({ length: 12 }, () => scan(students[3], w.id, real)));
+  assert.ok(results.every(r => r.status === 200), results.map(r => r.status).join(','));
+  assert.equal(results.filter(r => r.body.data.alreadyMarked === false).length, 1, 'exactly one request is the first');
+  assert.equal(await M.Attendance.countDocuments({ classSession: cls._id, student: ctx.students[3].profile._id }), 1);
+  assert.equal(await M.QrScan.countDocuments({ qrSession: w.id, student: ctx.students[3].profile._id, outcome: 'accepted' }), 1);
+  assert.equal((await M.ClassSession.findById(cls._id)).counts.present, 1);
+  assert.equal((await M.QrSession.findById(w.id)).accepted, 1);
 });

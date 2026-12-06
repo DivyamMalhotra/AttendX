@@ -79,7 +79,7 @@ const settingsUpdate = {
       maxActiveIssues: z.number().int().min(1).max(50).optional(), chargeFinesToFees: z.boolean().optional()
     }).strict().optional(),
     qr: z.object({
-      enabled: z.boolean().optional(), rotateSeconds: z.number().int().min(10).max(300).optional(), sessionMinutes: z.number().int().min(1).max(180).optional(),
+      enabled: z.boolean().optional(), requireLocation: z.boolean().optional(), rotateSeconds: z.number().int().min(10).max(300).optional(), sessionMinutes: z.number().int().min(1).max(180).optional(),
       geofence: z.object({
         enabled: z.boolean().optional(), lat: z.number().min(-90).max(90).nullable().optional(), lng: z.number().min(-180).max(180).nullable().optional(), radiusMeters: z.number().int().min(20).max(5000).optional()
       }).strict().optional()

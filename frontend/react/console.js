@@ -123,7 +123,7 @@ startApp({
   roles: ADMIN_PAGE ? [A] : [H, C, E],
   nav,
   routes,
-  defaultRoute: user => (ADMIN_PAGE ? 'settings' : nav(user)[0]?.items[0]?.route || 'overview')
+  defaultRoute: user => (ADMIN_PAGE ? nav(user).find(g => g.section === 'College')?.items[0]?.route || 'settings' : nav(user)[0]?.items[0]?.route || 'overview')
 }).then(ctx => {
   if (!ctx || !(ctx.user.permissions || []).includes('helpdesk.manage')) return;
   // The Helpdesk menu shows how many tickets are waiting, and updates when a student writes.
