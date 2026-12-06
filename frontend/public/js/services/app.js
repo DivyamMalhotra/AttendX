@@ -1,9 +1,6 @@
-import { html } from '../utils/dom.js';
 import { authApi } from '../api/endpoints.js';
 import { renderShell } from '../components/shell.js';
-import { openModal } from '../components/modal.js';
-import { toast } from '../components/toast.js';
-import { readForm, requireFields } from '../components/forms.js';
+import { forceNewPassword } from '../../../react/shell/ForcePassword.jsx';
 import { createRouter } from './router.js';
 import { createCommandPalette } from '../components/command.js';
 import { createLive } from './live.js';
@@ -15,33 +12,6 @@ import { watchPasswordFields } from '../components/passwordToggle.js';
 watchPasswordFields();
 
 export const dashboardFor = role => ({ admin: 'admin.html', hod: 'hod.html', accounts_clerk: 'hod.html', exam_cell: 'hod.html', teacher: 'teacher.html', student: 'student.html', parent: 'parent.html' }[role] || 'index.html');
-
-/** Shown when an administrator has issued a temporary password; cannot be dismissed. */
-function forceNewPassword() {
-  return new Promise(resolve => {
-    const modal = openModal({
-      title: 'Choose a new password',
-      confirmText: 'Update password',
-      dismissable: false,
-      body: html`<p class="muted small" style="margin-top:0">Your account uses a temporary password. Set your own password to continue.</p>
-        <form>
-          <div class="field"><label for="cp0">Current (temporary) password</label><input id="cp0" name="currentPassword" type="password" autocomplete="current-password" required></div>
-          <div class="field"><label for="cp1">New password</label><input id="cp1" name="newPassword" type="password" autocomplete="new-password" required>
-            <div class="field-hint">At least 8 characters, with letters and a number.</div></div>
-          <div class="field"><label for="cp2">Repeat new password</label><input id="cp2" name="repeat" type="password" autocomplete="new-password" required></div>
-        </form>`,
-      onConfirm: async el => {
-        const v = readForm(el);
-        const missing = requireFields(el, ['currentPassword', 'newPassword', 'repeat']);
-        if (missing) { modal.showError(missing); return false; }
-        if (v.newPassword !== v.repeat) { modal.showError('The new passwords do not match.'); return false; }
-        await authApi.changePassword({ currentPassword: v.currentPassword, newPassword: v.newPassword });
-        toast('Password updated.', 'success');
-        resolve();
-      }
-    });
-  });
-}
 
 /**
  * Boots one role's single page app: checks the session, draws the shell and starts the router.

@@ -1,4 +1,4 @@
-import{a2 as o,H as r,a3 as c,J as n,M as u,G as h,a4 as i,a1 as p,a5 as y}from"./ui.js";import{R as m,F as f,P as v}from"./PaymentsPage.js";import"./pwa.js";async function b({view:a}){const t=await o.children();r(a,n`
+import{a2 as o,H as r,a3 as c,J as n,M as u,G as h,a4 as i,a1 as p,a5 as y}from"./phase2.js";import{R as m,F as f,P as v}from"./PaymentsPage.js";import"./pwa.js";async function b({view:a}){const t=await o.children();r(a,n`
     ${c("My children","You can see published results and pay fees for the students the college has linked to your account.")}
     ${t.length?n`<div class="rows">${t.map(e=>n`<div class="row-item">
       <div><div class="title">${e.name}</div><div class="meta">${e.rollNo} · ${e.section} · ${e.relationship}</div></div>
