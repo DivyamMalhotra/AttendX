@@ -23,5 +23,4 @@ backend/credentials/
 credentials/
 
 # Local tooling
-.claude/
 *.tmp

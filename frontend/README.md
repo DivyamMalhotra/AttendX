@@ -1,9 +1,9 @@
 # AttendX frontend
 
-Plain HTML, CSS and JavaScript modules, with no framework. The backend serves `public/` as static files, so there is nothing to build except the stylesheet bundle.
+React screens (built with Vite) on top of plain HTML, CSS and JavaScript modules. The backend serves `public/` as static files; the built React code is in `public/app/`.
 
 * `public/*.html`: one page per area (login, student, teacher, hod = the console for administrator, HOD, accounts clerk and exam cell; parent = restricted portal).
-* `public/js/pages/<role>/`: one file per screen. Fee screens are in `pages/administration/`.
+* `react/`: one file per screen, grouped by area (see the React section below). `public/js/pages/parent/` holds the parent's children page.
 * `public/js/api/`: the only code that calls the server. `components/`, `services/`, `utils/` hold shared pieces.
 * `public/css/`: source styles; `app.css` is generated.
 * `public/sw.js` and `manifest.webmanifest`: installable app and offline viewing.

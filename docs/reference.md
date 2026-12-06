@@ -34,7 +34,7 @@ Everything is scoped to a **college** (the original "enter your college code" fl
 
 ## Technology stack
 
-* **Frontend:** HTML5, CSS3, vanilla JavaScript **ES modules** (no framework, no build step), served as static files.
+* **Frontend:** HTML5, CSS3, **React** screens built with Vite, plus plain JavaScript **ES modules** for the shared parts, served as static files.
 * **Backend:** Node.js (>= 18.17), Express 4, RESTful JSON API, middleware pipeline, central error handling.
 * **Database:** MongoDB with Mongoose 9 (schema validation, unique/partial indexes, atomic updates).
 * **Auth:** server-side sessions (`express-session`) stored in MongoDB (`connect-mongo`), `bcryptjs` password hashing, role-based authorization, CSRF tokens, rate limiting, Helmet security headers.

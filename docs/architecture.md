@@ -26,7 +26,7 @@ AttendX/
 │   │   │   ├── components/    reusable pieces: header (shell), command palette, modal, toast, forms, tables
 │   │   │   ├── services/      app start-up, router, install-app logic, offline/PWA, live updates
 │   │   │   ├── utils/         small helpers (safe HTML templating, formatting)
-│   │   │   └── pages/         one folder per area: student/ teacher/ hod/ parent/ administration/ auth/ shared/
+│   │   │   └── pages/         parent/ (the rest of the screens are React, in frontend/react/)
 │   │   ├── manifest.webmanifest   makes the site installable
 │   │   ├── sw.js              the service worker (offline viewing)
 │   │   └── icons/             app icons
@@ -61,7 +61,7 @@ AttendX/
 
 ## 3. How the frontend talks to the backend
 
-1. A page (for example `frontend/public/js/pages/student/fees.js`) calls a function from `js/api/endpoints.js` or `js/api/phase2.js`, such as `feesApi.summary()`.
+1. A screen (for example `frontend/react/student/FeesPage.jsx`) calls a function from `js/api/endpoints.js` or `js/api/phase2.js`, such as `feesApi.summary()`.
 2. That function uses `js/api/client.js`, which sends `fetch('/api/fees/summary')`. It automatically adds the CSRF token and turns error replies into messages.
 3. The request reaches `backend/src/routes/feeRoutes.js`, which checks the user is logged in and has the right role, then calls a controller, which calls a service in `backend/src/services/`.
 4. The service reads MongoDB through the models and returns JSON. The page draws it.
@@ -77,10 +77,10 @@ The frontend never touches the database and never contains secrets. The URL path
 
 ## 5. The console (Administrator, HOD, Accounts Clerk, Exam Cell)
 
-* `frontend/public/hod.html` loads `js/pages/hod/main.js`. Every menu entry lists the roles it is for and the permissions it needs; the menu and routes only include entries that match both. (The folder name `hod` is historical.) The server enforces roles, permissions, college and department scope again on every request.
+* `frontend/public/hod.html` loads `app/console.js`, built from `frontend/react/console.js`. Every menu entry lists the roles it is for and the permissions it needs; the menu and routes only include entries that match both. The server enforces roles, permissions, college and department scope again on every request.
 * **Administrator**: People, Attendance reports, Academics, Library, Data, and the **Admin** workspace (Settings incl. attendance thresholds, Jobs & backups, Audit Logs).
 * **HOD**: students, attendance reports, analytics, at-risk students, examinations (read) and exports, all limited to the HOD's departments.
-* **Accounts Clerk**: the **Fees** workspace, pages in `js/pages/administration/` (Overview `#fees/overview`, Structures, Assign, Transactions, Reports, Refunds & late fees). Old links such as `#fee-structures` still redirect to the new routes.
+* **Accounts Clerk**: the **Fees** workspace, screens in `react/fees/` (Overview `#fees/overview`, Structures, Assign, Transactions, Reports, Refunds & late fees). Old links such as `#fee-structures` still redirect to the new routes.
 * **Exam Cell**: Examinations and Data (Student Marks upload and export).
 * **Parent portal** (`parent.html`, `js/pages/parent/`): reuses the student Results and Fees pages, pointed at `/api/parent/children/:studentId/...` through `services/childScope.js`.
 

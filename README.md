@@ -4,7 +4,7 @@ A university ERP: attendance, leave, fees and payments, timetables, exams and re
 
 | Folder | What it is |
 |---|---|
-| [`frontend/`](frontend/README.md) | The browser app: plain HTML, CSS and JavaScript (no framework, no build step beyond bundling the CSS). |
+| [`frontend/`](frontend/README.md) | The browser app: React (built with Vite) with plain HTML and CSS. |
 | [`backend/`](backend/README.md) | The Node.js / Express server, MongoDB models, business rules, tests and scripts. It also serves the frontend files. |
 | [`docs/`](docs/architecture.md) | `architecture.md` explains the structure in simple language; `roles-and-onboarding.md` covers the seven roles, Administrator versus HOD, migration and seeding; `reference.md` is the long reference. |
 
