@@ -149,8 +149,21 @@ Roles, permissions, college and department scope and parent-child links are chec
 
 ## Team
 
+
+
 Back End Engineering (24CAI0303) project, B.E. CSE (AI & ML), Chitkara University, Punjab.
 
-Krish Gujral · Divyam Malhotra · Arshwinder Singh · Bhaskar Negi
+| Name | Roll Number |
+|---|---|
+| Bhaskar Negi | 2410992696 |
+| Arshwinder Singh | 2410992689 |
+| Divyam Malhotra | 2410992718 |
+| Krish Gujral | 2410992794 |
 
+### Project Repository
 
+[AttendX – GitHub Repository](https://github.com/DivyamMalhotra/AttendX)
+
+### Project Deployment
+
+[AttendX – Live Application](https://attendx-hsho.onrender.com/)
