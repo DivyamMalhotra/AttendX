@@ -152,3 +152,6 @@ Roles, permissions, college and department scope and parent-child links are chec
 Back End Engineering (24CAI0303) project, B.E. CSE (AI & ML), Chitkara University, Punjab.
 
 Krish Gujral · Divyam Malhotra · Arshwinder Singh · Bhaskar Negi
+
+
+Hello i am updating the readme file 
