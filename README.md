@@ -154,4 +154,3 @@ Back End Engineering (24CAI0303) project, B.E. CSE (AI & ML), Chitkara Universit
 Krish Gujral · Divyam Malhotra · Arshwinder Singh · Bhaskar Negi
 
 
-Hello i am updating the readme file 
